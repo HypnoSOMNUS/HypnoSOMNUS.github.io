@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, BookOpen, Sigma, FlaskConical, FileCheck2, Layers, X, ArrowRight } from 'lucide-react';
 import { useStudy } from '../context/StudyContext';
-import { VLSI_CHAPTERS, VLSI_FORMULAS, VLSI_FLASHCARDS, VLSI_EXAM_QUESTIONS, VLSI_LAB_META } from '../data/vlsi';
+import { ACTIVE_COURSE_BUNDLES } from '../data/registry';
 
 interface SearchEntry {
   id: string;
+  courseId: string;
   kind: 'chapter' | 'lab' | 'formula' | 'exam' | 'flashcard';
   title: string;
   subtitle: string;
@@ -37,54 +38,62 @@ export const CommandPalette: React.FC = () => {
 
   const entries = useMemo<SearchEntry[]>(() => {
     const list: SearchEntry[] = [];
-    VLSI_CHAPTERS.forEach((ch) => {
-      list.push({
-        id: `ch-${ch.id}`,
-        kind: 'chapter',
-        title: `${ch.number} ${ch.titleZh}`,
-        subtitle: `${ch.titleEn} · ${ch.lectures}`,
-        keywords: `${ch.titleZh} ${ch.titleEn} ${ch.summary} ${ch.sections.map((s) => s.title).join(' ')}`,
-        path: `/vlsi/chapter/${ch.id}`,
+    ACTIVE_COURSE_BUNDLES.forEach((bundle) => {
+      const cid = bundle.meta.id;
+      bundle.chapters.forEach((ch) => {
+        list.push({
+          id: `${cid}-ch-${ch.id}`,
+          courseId: cid,
+          kind: 'chapter',
+          title: `${ch.number} ${ch.titleZh}`,
+          subtitle: `${ch.titleEn} · ${ch.lectures}`,
+          keywords: `${cid} ${ch.titleZh} ${ch.titleEn} ${ch.summary} ${ch.sections.map((s) => s.title).join(' ')}`,
+          path: `/${cid}/chapter/${ch.id}`,
+        });
       });
-    });
-    VLSI_LAB_META.forEach((lab) => {
-      list.push({
-        id: `lab-${lab.id}`,
-        kind: 'lab',
-        title: lab.titleZh,
-        subtitle: lab.subtitle,
-        keywords: `${lab.titleZh} ${lab.titleEn} ${lab.subtitle} ${lab.tags.join(' ')}`,
-        path: `/vlsi/labs?lab=${lab.id}`,
+      bundle.labs.forEach((lab) => {
+        list.push({
+          id: `${cid}-lab-${lab.id}`,
+          courseId: cid,
+          kind: 'lab',
+          title: lab.titleZh,
+          subtitle: lab.subtitle,
+          keywords: `${cid} ${lab.titleZh} ${lab.titleEn} ${lab.subtitle} ${lab.tags.join(' ')}`,
+          path: `/${cid}/labs?lab=${lab.id}`,
+        });
       });
-    });
-    VLSI_FORMULAS.forEach((f) => {
-      list.push({
-        id: `f-${f.id}`,
-        kind: 'formula',
-        title: f.name,
-        subtitle: `${f.category} · ${f.memoryTip}`,
-        keywords: `${f.name} ${f.category} ${f.memoryTip} ${f.lhs} ${f.rhs}`,
-        path: `/vlsi/formulas`,
+      bundle.formulas.forEach((f) => {
+        list.push({
+          id: `${cid}-f-${f.id}`,
+          courseId: cid,
+          kind: 'formula',
+          title: f.name,
+          subtitle: `${f.category} · ${f.memoryTip}`,
+          keywords: `${cid} ${f.name} ${f.category} ${f.memoryTip} ${f.lhs} ${f.rhs}`,
+          path: `/${cid}/formulas`,
+        });
       });
-    });
-    VLSI_EXAM_QUESTIONS.forEach((q) => {
-      list.push({
-        id: `q-${q.id}`,
-        kind: 'exam',
-        title: q.title,
-        subtitle: `${q.source} · ${q.topic}`,
-        keywords: `${q.title} ${q.source} ${q.topic} ${q.prompt}`,
-        path: `/vlsi/exam?q=${q.id}`,
+      bundle.examQuestions.forEach((q) => {
+        list.push({
+          id: `${cid}-q-${q.id}`,
+          courseId: cid,
+          kind: 'exam',
+          title: q.title,
+          subtitle: `${q.source} · ${q.topic}`,
+          keywords: `${cid} ${q.title} ${q.source} ${q.topic} ${q.prompt}`,
+          path: `/${cid}/exam?q=${q.id}`,
+        });
       });
-    });
-    VLSI_FLASHCARDS.slice(0, 20).forEach((c) => {
-      list.push({
-        id: `fc-${c.id}`,
-        kind: 'flashcard',
-        title: c.front,
-        subtitle: `${c.topic} · 记忆卡片`,
-        keywords: `${c.front} ${c.back} ${c.topic}`,
-        path: `/vlsi/flashcards`,
+      bundle.flashcards.forEach((c) => {
+        list.push({
+          id: `${cid}-fc-${c.id}`,
+          courseId: cid,
+          kind: 'flashcard',
+          title: c.front,
+          subtitle: `${c.topic} · 记忆卡片`,
+          keywords: `${cid} ${c.front} ${c.back} ${c.topic}`,
+          path: `/${cid}/flashcards`,
+        });
       });
     });
     return list;
@@ -92,14 +101,14 @@ export const CommandPalette: React.FC = () => {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return entries.slice(0, 12);
+    if (!q) return entries.filter((e) => e.kind === 'chapter' || e.kind === 'lab').slice(0, 14);
     const terms = q.split(/\s+/);
     return entries
       .filter((item) => {
         const hay = `${item.title} ${item.subtitle} ${item.keywords}`.toLowerCase();
         return terms.every((t) => hay.includes(t));
       })
-      .slice(0, 16);
+      .slice(0, 18);
   }, [entries, query]);
 
   const handleSelect = (path: string) => {
@@ -131,7 +140,7 @@ export const CommandPalette: React.FC = () => {
                 ref={inputRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="输入关键词检索：如 Logical Effort、Miller、Body Effect、Stick、Cascode、VTC..."
+                placeholder="全局检索 VLSI & DIP：如 Logical Effort、Miller、Hough、Otsu、Huffman、Wiener..."
                 className="flex-1 bg-transparent outline-none text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
               />
               <button
@@ -146,7 +155,7 @@ export const CommandPalette: React.FC = () => {
             <div className="max-h-[58vh] overflow-y-auto p-2">
               {results.length === 0 ? (
                 <div className="py-10 text-center text-sm text-[var(--text-muted)]">
-                  未找到与 “{query}” 匹配的内容，试试英文术语如 `Elmore`、`CMRR`、`VTC` 或 `Euler`。
+                  未找到与 “{query}” 匹配的内容，试试 `Canny`、`Otsu`、`Huffman`、`Wiener`、`VTC` 或 `Cascode`。
                 </div>
               ) : (
                 <div className="space-y-1">
@@ -171,6 +180,9 @@ export const CommandPalette: React.FC = () => {
                             {item.subtitle}
                           </div>
                         </div>
+                        <span className="text-[10px] font-mono-tech font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] shrink-0">
+                          {item.courseId}
+                        </span>
                         <span className="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-muted)] shrink-0">
                           {meta.label}
                         </span>
@@ -183,8 +195,8 @@ export const CommandPalette: React.FC = () => {
             </div>
 
             <div className="px-4 py-2 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono-tech">
-              <span>ESC 关闭 · 支持中英文术语混搜</span>
-              <span>VLSI Module Ready · 10 Labs</span>
+              <span>ESC 关闭 · 支持 VLSI + DIP 跨课程混搜</span>
+              <span>18 Interactive Labs Ready</span>
             </div>
           </motion.div>
         </motion.div>

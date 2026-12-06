@@ -1,28 +1,42 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams, Navigate } from 'react-router-dom';
 import { FlaskConical, BookOpen } from 'lucide-react';
-import { VLSI_LAB_META } from '../data/vlsi';
-import { VlsiLabId } from '../types/course';
+import { getCourseBundle } from '../data/registry';
+import { AnyLabId } from '../types/course';
 import { LabRenderer } from '../components/LabRenderer';
 
 export const LabsGalleryPage: React.FC = () => {
+  const { courseId } = useParams();
+  const bundle = getCourseBundle(courseId);
   const [searchParams, setSearchParams] = useSearchParams();
-  const [partFilter, setPartFilter] = useState<'all' | 'digital' | 'analog'>('all');
-  const paramLab = searchParams.get('lab') as VlsiLabId | null;
-  const [selectedLab, setSelectedLab] = useState<VlsiLabId>(
-    paramLab && VLSI_LAB_META.some((l) => l.id === paramLab) ? paramLab : 'inverter-vtc',
+  const [partFilter, setPartFilter] = useState<string>('all');
+
+  const paramLab = searchParams.get('lab') as AnyLabId | null;
+  const defaultLab = bundle?.labs[0]?.id;
+  const [selectedLab, setSelectedLab] = useState<AnyLabId | undefined>(
+    paramLab && bundle?.labs.some((l) => l.id === paramLab) ? paramLab : defaultLab,
   );
 
   useEffect(() => {
-    if (paramLab && VLSI_LAB_META.some((l) => l.id === paramLab)) {
-      setSelectedLab(paramLab);
+    setPartFilter('all');
+    if (bundle) {
+      if (paramLab && bundle.labs.some((l) => l.id === paramLab)) {
+        setSelectedLab(paramLab);
+      } else {
+        setSelectedLab(bundle.labs[0]?.id);
+      }
     }
-  }, [paramLab]);
+  }, [courseId, paramLab, bundle]);
 
-  const filtered = VLSI_LAB_META.filter((l) => (partFilter === 'all' ? true : l.part === partFilter));
-  const currentMeta = VLSI_LAB_META.find((l) => l.id === selectedLab) || VLSI_LAB_META[0];
+  if (!bundle || !selectedLab) {
+    return <Navigate to="/" replace />;
+  }
 
-  const handleSelect = (id: VlsiLabId) => {
+  const cid = bundle.meta.id;
+  const filtered = bundle.labs.filter((l) => (partFilter === 'all' ? true : l.part === partFilter));
+  const currentMeta = bundle.labs.find((l) => l.id === selectedLab) || bundle.labs[0];
+
+  const handleSelect = (id: AnyLabId) => {
     setSelectedLab(id);
     setSearchParams({ lab: id });
   };
@@ -33,34 +47,42 @@ export const LabsGalleryPage: React.FC = () => {
         <div>
           <div className="text-xs font-mono-tech uppercase tracking-widest text-[var(--accent-copper)] font-semibold flex items-center gap-1.5">
             <FlaskConical className="w-3.5 h-3.5" />
-            INTERACTIVE SIMULATION ARCADE · 10 LABS
+            {cid.toUpperCase()} · INTERACTIVE SIMULATION ARCADE · {bundle.labs.length} LABS
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mt-1 m-0">
-            VLSI 交互仿真与动画实验室
+            {bundle.meta.titleZh} · 交互仿真与动画实验室
           </h1>
         </div>
 
         <div className="inline-flex p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
-          {(
-            [
-              ['all', '全部 (10)'],
-              ['digital', 'Digital (7)'],
-              ['analog', 'Analog (3)'],
-            ] as const
-          ).map(([val, lbl]) => (
-            <button
-              key={val}
-              type="button"
-              onClick={() => setPartFilter(val)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
-                partFilter === val
-                  ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
-                  : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              {lbl}
-            </button>
-          ))}
+          <button
+            type="button"
+            onClick={() => setPartFilter('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+              partFilter === 'all'
+                ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            全部 ({bundle.labs.length})
+          </button>
+          {bundle.parts.map((p) => {
+            const cnt = bundle.labs.filter((l) => l.part === p.id).length;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPartFilter(p.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+                  partFilter === p.id
+                    ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'} ({cnt})
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -103,7 +125,7 @@ export const LabsGalleryPage: React.FC = () => {
           })}
         </div>
 
-        {/* Active Interactive Lab Stage */}
+        {/* Active Lab Stage */}
         <div className="lg:col-span-8 space-y-3">
           <div className="studio-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -115,7 +137,7 @@ export const LabsGalleryPage: React.FC = () => {
               </div>
             </div>
             <Link
-              to={`/vlsi/chapter/${currentMeta.chapterId}`}
+              to={`/${cid}/chapter/${currentMeta.chapterId}`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent-primary)] text-xs font-medium text-[var(--text-primary)]"
             >
               <BookOpen className="w-3.5 h-3.5 text-[var(--accent-primary)]" />

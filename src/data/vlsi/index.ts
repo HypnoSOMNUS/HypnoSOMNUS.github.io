@@ -1,4 +1,4 @@
-import { VlsiLabId } from '../../types/course';
+import { CoursePartConfig, LabMetaItem } from '../../types/course';
 import { DIGITAL_VLSI_CHAPTERS } from './digitalChapters';
 import { ANALOG_VLSI_CHAPTERS } from './analogChapters';
 import { VLSI_FORMULAS } from './formulas';
@@ -8,19 +8,27 @@ import { VLSI_EXAM_QUESTIONS } from './examBank';
 export const VLSI_CHAPTERS = [...DIGITAL_VLSI_CHAPTERS, ...ANALOG_VLSI_CHAPTERS];
 export { DIGITAL_VLSI_CHAPTERS, ANALOG_VLSI_CHAPTERS, VLSI_FORMULAS, VLSI_FLASHCARDS, VLSI_EXAM_QUESTIONS };
 
-export interface LabMetaItem {
-  id: VlsiLabId;
-  part: 'digital' | 'analog';
-  titleZh: string;
-  titleEn: string;
-  subtitle: string;
-  chapterId: string;
-  tags: string[];
-}
+export const VLSI_PARTS: CoursePartConfig[] = [
+  {
+    id: 'digital',
+    label: 'PART I · DIGITAL CMOS',
+    titleZh: 'Part I · 数字 CMOS VLSI 设计',
+    subtitle: 'Weste & Harris · Lectures 1–8 · 期末数字大题与概念题全覆盖',
+    accent: 'primary',
+  },
+  {
+    id: 'analog',
+    label: 'PART II · ANALOG CMOS',
+    titleZh: 'Part II · 模拟 CMOS 集成电路设计',
+    subtitle: 'Dr. Xicong Li / Behzad Razavi · Lectures 11–20 · 放大器、电流镜、差分对与运放',
+    accent: 'indigo',
+  },
+];
 
 export const VLSI_LAB_META: LabMetaItem[] = [
   {
     id: 'fabrication-mask',
+    courseId: 'vlsi',
     part: 'digital',
     titleZh: 'CMOS 6 层掩膜与制造工艺动画',
     titleEn: '6-Mask Layout & Fab Process Stepper',
@@ -30,6 +38,7 @@ export const VLSI_LAB_META: LabMetaItem[] = [
   },
   {
     id: 'pass-and-gate',
+    courseId: 'vlsi',
     part: 'digital',
     titleZh: '传输管强弱 0/1 与复合门 Sizing',
     titleEn: 'Pass-Transistor & Compound Gate Sizing',
@@ -39,6 +48,7 @@ export const VLSI_LAB_META: LabMetaItem[] = [
   },
   {
     id: 'euler-stick',
+    courseId: 'vlsi',
     part: 'digital',
     titleZh: '欧拉路径与 Stick Diagram 构造器',
     titleEn: 'Animated Euler Path → Stick Diagram',
@@ -48,6 +58,7 @@ export const VLSI_LAB_META: LabMetaItem[] = [
   },
   {
     id: 'mosfet-physics',
+    courseId: 'vlsi',
     part: 'digital',
     titleZh: 'MOSFET 沟道夹断、体效应与 I–V 曲线',
     titleEn: 'MOSFET Cross-Section, Body Effect & I–V',
@@ -57,6 +68,7 @@ export const VLSI_LAB_META: LabMetaItem[] = [
   },
   {
     id: 'inverter-vtc',
+    courseId: 'vlsi',
     part: 'digital',
     titleZh: '反相器 VTC、尺寸偏移与噪声容限',
     titleEn: 'CMOS Inverter VTC, Skewing & Noise Margins',
@@ -66,6 +78,7 @@ export const VLSI_LAB_META: LabMetaItem[] = [
   },
   {
     id: 'logical-effort',
+    courseId: 'vlsi',
     part: 'digital',
     titleZh: '逻辑努力优化器 & NOR2 Elmore 波形',
     titleEn: 'Logical Effort Optimizer & Elmore Delay',
@@ -75,6 +88,7 @@ export const VLSI_LAB_META: LabMetaItem[] = [
   },
   {
     id: 'power-scaling',
+    courseId: 'vlsi',
     part: 'digital',
     titleZh: 'CMOS 功耗构成与 V_DD/V_t 缩降博弈',
     titleEn: 'Dynamic vs Subthreshold Leakage Tradeoff',
@@ -84,6 +98,7 @@ export const VLSI_LAB_META: LabMetaItem[] = [
   },
   {
     id: 'analog-amplifier',
+    courseId: 'vlsi',
     part: 'analog',
     titleZh: '六大单级 MOS 放大器 & Cascode 实验室',
     titleEn: 'CS, SF, CG & Cascode Explorer',
@@ -93,6 +108,7 @@ export const VLSI_LAB_META: LabMetaItem[] = [
   },
   {
     id: 'diff-pair',
+    courseId: 'vlsi',
     part: 'analog',
     titleZh: '差分对电流转向动画 & 半电路法',
     titleEn: 'Differential Pair Steering & Half-Circuit',
@@ -102,6 +118,7 @@ export const VLSI_LAB_META: LabMetaItem[] = [
   },
   {
     id: 'frequency-opamp',
+    courseId: 'vlsi',
     part: 'analog',
     titleZh: '密勒效应波特图 & 五大 Op-Amp 矩阵',
     titleEn: 'Miller Bode Plot & Op-Amp Comparison',

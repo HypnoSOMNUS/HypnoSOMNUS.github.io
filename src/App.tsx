@@ -21,17 +21,17 @@ export const App: React.FC = () => {
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<HubPage />} />
-              <Route path="/vlsi" element={<CourseOverviewPage />} />
-              <Route path="/vlsi/chapter/:chapterId" element={<ChapterPage />} />
-              <Route path="/vlsi/labs" element={<LabsGalleryPage />} />
-              <Route path="/vlsi/formulas" element={<FormulaSheetPage />} />
-              <Route path="/vlsi/flashcards" element={<FlashcardsPage />} />
-              <Route path="/vlsi/exam" element={<ExamSimulatorPage />} />
+              <Route path="/:courseId" element={<CourseOverviewPage />} />
+              <Route path="/:courseId/chapter/:chapterId" element={<ChapterPage />} />
+              <Route path="/:courseId/labs" element={<LabsGalleryPage />} />
+              <Route path="/:courseId/formulas" element={<FormulaSheetPage />} />
+              <Route path="/:courseId/flashcards" element={<FlashcardsPage />} />
+              <Route path="/:courseId/exam" element={<ExamSimulatorPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
           <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 py-5 px-4 text-center text-xs text-[var(--text-muted)] font-mono-tech">
-            SOMNUS STUDIO · Interactive Final Exam Review Platform · VLSI Ready · Built for HypnoSOMNUS.github.io
+            SOMNUS STUDIO · Interactive Final Exam Review Platform · VLSI &amp; DIP Active · HypnoSOMNUS.github.io
           </footer>
         </div>
       </HashRouter>

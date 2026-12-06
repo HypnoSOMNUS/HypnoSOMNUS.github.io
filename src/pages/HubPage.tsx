@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Cpu,
+  Image as ImageIcon,
   FlaskConical,
   Sigma,
   Layers,
@@ -14,21 +15,33 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { COURSES } from '../data/courses';
-import { VLSI_CHAPTERS, VLSI_FLASHCARDS, VLSI_EXAM_QUESTIONS, VLSI_LAB_META } from '../data/vlsi';
+import { ACTIVE_COURSE_BUNDLES, getCourseBundle } from '../data/registry';
 import { useStudy } from '../context/StudyContext';
 
 export const HubPage: React.FC = () => {
   const { completedChapters, flashcardMastery, solvedQuestions } = useStudy();
 
-  const vlsiDone = VLSI_CHAPTERS.filter((c) => completedChapters.includes(c.id)).length;
-  const vlsiPct = Math.round((vlsiDone / VLSI_CHAPTERS.length) * 100);
-  const masteredCards = Object.values(flashcardMastery).filter((v) => v === 'mastered').length;
+  const totalChapters = ACTIVE_COURSE_BUNDLES.reduce((a, b) => a + b.chapters.length, 0);
+  const doneChapters = ACTIVE_COURSE_BUNDLES.reduce(
+    (a, b) => a + b.chapters.filter((c) => completedChapters.includes(c.id)).length,
+    0,
+  );
+  const totalLabs = ACTIVE_COURSE_BUNDLES.reduce((a, b) => a + b.labs.length, 0);
+  const totalCards = ACTIVE_COURSE_BUNDLES.reduce((a, b) => a + b.flashcards.length, 0);
+  const masteredCards = ACTIVE_COURSE_BUNDLES.reduce(
+    (a, b) => a + b.flashcards.filter((c) => flashcardMastery[c.id] === 'mastered').length,
+    0,
+  );
+  const totalExams = ACTIVE_COURSE_BUNDLES.reduce((a, b) => a + b.examQuestions.length, 0);
+  const doneExams = ACTIVE_COURSE_BUNDLES.reduce(
+    (a, b) => a + b.examQuestions.filter((q) => solvedQuestions.includes(q.id)).length,
+    0,
+  );
 
   return (
     <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
       {/* Hero Section */}
       <section className="relative overflow-hidden studio-card rounded-3xl p-6 sm:p-10">
-        {/* Decorative animated wafer SVG on right */}
         <div className="pointer-events-none absolute -right-12 -top-12 w-72 h-72 sm:w-96 sm:h-96 opacity-25 dark:opacity-20">
           <svg viewBox="0 0 300 300" className="w-full h-full">
             <motion.circle
@@ -45,7 +58,6 @@ export const HubPage: React.FC = () => {
               transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
               style={{ originX: '150px', originY: '150px' }}
             />
-            {/* Wafer die grid */}
             {[-48, -16, 16, 48].map((dx) =>
               [-48, -16, 16, 48].map((dy) => (
                 <rect
@@ -79,8 +91,8 @@ export const HubPage: React.FC = () => {
           </h1>
 
           <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed m-0">
-            面向电子工程多课程构建的交互式期末复习平台。不同于纯静态笔记，在这里你可以实时拖动晶体管参数看沟道夹断与
-            VTC 平移、播放欧拉路径棒图构造、开启<strong>公式背诵遮罩</strong>，并刷完每一道期末真题的逐步推导。
+            面向电子工程多课程构建的交互式期末复习平台。现已完整上线 <strong>VLSI（10 个电路仿真实验）</strong> 与{' '}
+            <strong>DIP 数字图像处理（8 个图像算法动画实验）</strong>，配套公式背诵遮罩、3D 记忆闪卡与作业/真题逐步精讲。
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -89,33 +101,27 @@ export const HubPage: React.FC = () => {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-primary)] text-white font-semibold text-sm shadow-sm hover:opacity-92 transition-all"
             >
               <Cpu className="w-4 h-4" />
-              进入 VLSI 期末冲刺
+              进入 VLSI 复习
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/vlsi/labs"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:border-[var(--accent-copper)] text-sm font-medium text-[var(--text-primary)] transition-colors"
+              to="/dip"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent-copper)] text-white font-semibold text-sm shadow-sm hover:opacity-92 transition-all"
             >
-              <FlaskConical className="w-4 h-4 text-[var(--accent-copper)]" />
-              直达 10 个交互仿真实验
-            </Link>
-            <Link
-              to="/vlsi/exam"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 hover:border-[var(--accent-primary)] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              <FileCheck2 className="w-4 h-4" />
-              真题演练
+              <ImageIcon className="w-4 h-4" />
+              进入 DIP 数字图像处理
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
 
-        {/* Live study progress strip */}
+        {/* Live aggregated study progress strip */}
         <div className="relative mt-8 pt-6 border-t border-[var(--border-subtle)] grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: 'VLSI 章节完成', val: `${vlsiDone} / ${VLSI_CHAPTERS.length}`, sub: `${vlsiPct}% 已复习`, icon: BookOpen, color: 'text-[var(--accent-primary)]' },
-            { label: '交互仿真实验', val: `${VLSI_LAB_META.length} Labs`, sub: 'Digital 7 + Analog 3', icon: FlaskConical, color: 'text-[var(--accent-copper)]' },
-            { label: '记忆卡已掌握', val: `${masteredCards} / ${VLSI_FLASHCARDS.length}`, sub: '支持 3D 翻卡与快捷键', icon: Layers, color: 'text-[var(--accent-indigo)]' },
-            { label: '真题已攻克', val: `${solvedQuestions.length} / ${VLSI_EXAM_QUESTIONS.length}`, sub: '覆盖 Review + 作业 + 模拟', icon: FileCheck2, color: 'text-emerald-600 dark:text-emerald-400' },
+            { label: '已复习章节', val: `${doneChapters} / ${totalChapters}`, sub: 'VLSI 10 章 + DIP 8 章', icon: BookOpen, color: 'text-[var(--accent-primary)]' },
+            { label: '交互仿真实验', val: `${totalLabs} Labs`, sub: 'VLSI 10 + DIP 8 实时动画', icon: FlaskConical, color: 'text-[var(--accent-copper)]' },
+            { label: '记忆卡已掌握', val: `${masteredCards} / ${totalCards}`, sub: '支持 3D 翻卡与快捷键', icon: Layers, color: 'text-[var(--accent-indigo)]' },
+            { label: '真题/作业演练', val: `${doneExams} / ${totalExams}`, sub: '覆盖 Review + 课后作业全解', icon: FileCheck2, color: 'text-emerald-600 dark:text-emerald-400' },
           ].map((stat) => {
             const Icon = stat.icon;
             return (
@@ -144,13 +150,27 @@ export const HubPage: React.FC = () => {
             </h2>
           </div>
           <span className="text-xs font-mono-tech text-[var(--text-muted)]">
-            1 Active · 2 Planned Scaffolds
+            2 Active (VLSI · DIP) · 1 Planned
           </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {COURSES.map((course, idx) => {
             const active = course.status === 'active';
+            const bundle = getCourseBundle(course.id);
+            const chDone = bundle
+              ? bundle.chapters.filter((c) => completedChapters.includes(c.id)).length
+              : 0;
+            const pct = bundle && bundle.chapters.length > 0 ? Math.round((chDone / bundle.chapters.length) * 100) : 0;
+            const accentBtn =
+              course.accent === 'copper'
+                ? 'bg-[var(--accent-copper)]'
+                : 'bg-[var(--accent-primary)]';
+            const accentBorder =
+              course.accent === 'copper'
+                ? 'border-[var(--accent-copper)]/45 hover:border-[var(--accent-copper)]'
+                : 'border-[var(--accent-primary)]/45 hover:border-[var(--accent-primary)]';
+
             return (
               <motion.div
                 key={course.id}
@@ -158,9 +178,7 @@ export const HubPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.08 }}
                 className={`studio-card rounded-2xl p-5 flex flex-col justify-between transition-all ${
-                  active
-                    ? 'border-[var(--accent-primary)]/45 hover:border-[var(--accent-primary)]'
-                    : 'opacity-78 border-dashed'
+                  active ? accentBorder : 'opacity-78 border-dashed'
                 }`}
               >
                 <div className="space-y-3">
@@ -207,31 +225,38 @@ export const HubPage: React.FC = () => {
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-[var(--border-subtle)]">
-                  {active ? (
+                  {active && bundle ? (
                     <div className="space-y-3">
                       <div>
                         <div className="flex justify-between text-[11px] font-mono-tech text-[var(--text-muted)] mb-1">
-                          <span>复习进度</span>
-                          <span className="font-semibold text-[var(--accent-primary)]">{vlsiPct}%</span>
+                          <span>复习进度 ({chDone}/{bundle.chapters.length} 章)</span>
+                          <span className="font-semibold text-[var(--accent-primary)]">{pct}%</span>
                         </div>
                         <div className="h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                           <div
-                            className="h-full bg-[var(--accent-primary)] rounded-full transition-all duration-300"
-                            style={{ width: `${Math.max(4, vlsiPct)}%` }}
+                            className={`h-full rounded-full transition-all duration-300 ${accentBtn}`}
+                            style={{ width: `${Math.max(4, pct)}%` }}
                           />
                         </div>
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <Link
                           to={`/${course.id}`}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-semibold hover:opacity-92 transition-opacity"
+                          className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-white text-xs font-semibold hover:opacity-92 transition-opacity ${accentBtn}`}
                         >
                           开始复习
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                         <Link
-                          to={`/${course.id}/formulas`}
+                          to={`/${course.id}/labs`}
                           className="px-3 py-2 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--accent-copper)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-copper)] transition-colors"
+                          title="交互仿真实验室"
+                        >
+                          <FlaskConical className="w-4 h-4" />
+                        </Link>
+                        <Link
+                          to={`/${course.id}/formulas`}
+                          className="px-3 py-2 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
                           title="公式背诵墙"
                         >
                           <Sigma className="w-4 h-4" />
@@ -251,24 +276,24 @@ export const HubPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Study Design Highlights */}
+      {/* Highlights */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
           {
-            title: '实时物理仿真，告别死记硬背',
-            desc: '所有核心电路（6层掩膜、MOSFET 夹断与体效应、VTC 平移、欧拉棒图、逻辑努力、差分对电流转向、密勒波特图）均可拖动滑块即时反馈。',
+            title: '18 个实时物理与算法仿真实验室',
+            desc: 'VLSI 涵盖掩膜/MOSFET/VTC/棒图/逻辑努力/差分对/波特图；DIP 涵盖 RGB↔HSI/直方图均衡/3×3滑窗卷积/振铃滤波/逆谐波与维纳/二值形态学画板/霍夫曼树与 JPEG/霍夫与 Otsu。',
             icon: FlaskConical,
             color: 'text-[var(--accent-copper)]',
           },
           {
-            title: '主动回忆 + 公式遮罩模式',
-            desc: '顶部一键开启「背诵遮罩」，公式等号右侧全部高斯模糊，脑中先回忆再悬停/点击核对；搭配 3D 记忆卡片和章节内嵌即时自测。',
+            title: '主动回忆 + 公式背诵遮罩模式',
+            desc: '顶部一键开启「背诵遮罩」，公式等号右侧全部高斯模糊，脑中先推导再悬停或点击核对；搭配 50 张 3D 记忆卡片和每章内嵌自测题。',
             icon: Sigma,
             color: 'text-[var(--accent-primary)]',
           },
           {
-            title: '精准对齐期末复习 PPT 与作业',
-            desc: '完整提炼 Digital Review 69 页核心原题（Q1-1~Q2-4）、2026–2027 作业与 Analog Lect 11–20 重点，每题支持提示 → 分步展开推导。',
+            title: '严格对齐课堂 PPT 与完整作业题解',
+            desc: '完整提炼 VLSI Review 69 页核心题、DIP 第 2–5 章完整作业解析及全课程 16 讲高频考点，每题支持提示 → 分步展开推导。',
             icon: FileCheck2,
             color: 'text-[var(--accent-indigo)]',
           },

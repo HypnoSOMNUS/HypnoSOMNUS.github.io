@@ -15,30 +15,38 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { useStudy } from '../context/StudyContext';
+import { ACTIVE_COURSE_BUNDLES } from '../data/registry';
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme, clozeMode, toggleClozeMode, setSearchOpen } = useStudy();
   const location = useLocation();
-  const inVlsi = location.pathname.startsWith('/vlsi');
 
-  const navItems = [
-    { to: '/vlsi', label: '总览', icon: BookOpen, exact: true },
-    { to: '/vlsi/labs', label: '交互仿真', icon: FlaskConical },
-    { to: '/vlsi/formulas', label: '公式墙', icon: Sigma },
-    { to: '/vlsi/flashcards', label: '记忆卡片', icon: Layers },
-    { to: '/vlsi/exam', label: '真题演练', icon: FileCheck2 },
-  ];
+  const seg = location.pathname.split('/').filter(Boolean)[0]?.toLowerCase();
+  const activeCourse = ACTIVE_COURSE_BUNDLES.find((b) => b.meta.id === seg);
+  const cid = activeCourse?.meta.id;
+
+  const navItems = cid
+    ? [
+        { to: `/${cid}`, label: '总览', icon: BookOpen, exact: true },
+        { to: `/${cid}/labs`, label: '交互仿真', icon: FlaskConical },
+        { to: `/${cid}/formulas`, label: '公式墙', icon: Sigma },
+        { to: `/${cid}/flashcards`, label: '记忆卡片', icon: Layers },
+        { to: `/${cid}/exam`, label: '真题演练', icon: FileCheck2 },
+      ]
+    : [];
 
   const isActive = (to: string, exact?: boolean) => {
-    if (exact) return location.pathname === to || location.pathname.startsWith('/vlsi/chapter');
+    if (exact && cid) {
+      return location.pathname === to || location.pathname.startsWith(`/${cid}/chapter`);
+    }
     return location.pathname === to;
   };
 
   return (
     <header className="sticky top-0 z-40 backdrop-blur-md bg-[var(--bg-canvas)]/82 border-b border-[var(--border-subtle)]">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
-        {/* Brand */}
-        <div className="flex items-center gap-3 min-w-0">
+        {/* Brand + Course Switcher + Sub-nav */}
+        <div className="flex items-center gap-2.5 min-w-0">
           <Link to="/" className="flex items-center gap-2.5 group shrink-0">
             <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
               <Cpu className="w-4.5 h-4.5" />
@@ -53,8 +61,28 @@ export const Navbar: React.FC = () => {
             </div>
           </Link>
 
-          {inVlsi && (
-            <div className="hidden md:flex items-center gap-1 ml-2 pl-3 border-l border-[var(--border-subtle)]">
+          {/* Quick Course Switcher Pill (VLSI | DIP) */}
+          <div className="hidden sm:inline-flex items-center p-0.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] ml-1 shrink-0">
+            {ACTIVE_COURSE_BUNDLES.map((b) => {
+              const isCurr = b.meta.id === cid;
+              return (
+                <Link
+                  key={b.meta.id}
+                  to={`/${b.meta.id}`}
+                  className={`px-2 py-1 rounded-md text-[11px] font-mono-tech font-bold uppercase transition-colors ${
+                    isCurr
+                      ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {b.meta.id}
+                </Link>
+              );
+            })}
+          </div>
+
+          {cid && (
+            <div className="hidden lg:flex items-center gap-1 ml-1 pl-2.5 border-l border-[var(--border-subtle)]">
               {navItems.map((item) => {
                 const active = isActive(item.to, item.exact);
                 const Icon = item.icon;
@@ -62,7 +90,7 @@ export const Navbar: React.FC = () => {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`relative px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors ${
+                    className={`relative px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors ${
                       active
                         ? 'text-[var(--accent-primary)]'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]/70'
@@ -85,20 +113,20 @@ export const Navbar: React.FC = () => {
         </div>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
             <Search className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">搜索知识点 / 公式 / 题型</span>
+            <span className="hidden xl:inline">搜索 VLSI / DIP 知识点与公式</span>
             <kbd className="hidden sm:inline-block font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
               Ctrl K
             </kbd>
           </button>
 
-          {inVlsi && (
+          {cid && (
             <button
               type="button"
               onClick={toggleClozeMode}
@@ -110,7 +138,7 @@ export const Navbar: React.FC = () => {
               }`}
             >
               {clozeMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              <span className="hidden lg:inline">{clozeMode ? '背诵遮罩: 开' : '背诵遮罩'}</span>
+              <span className="hidden xl:inline">{clozeMode ? '背诵遮罩: 开' : '背诵遮罩'}</span>
             </button>
           )}
 
@@ -125,9 +153,22 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile secondary nav when inside VLSI */}
-      {inVlsi && (
-        <div className="md:hidden border-t border-[var(--border-subtle)] px-3 py-1.5 flex items-center gap-1 overflow-x-auto">
+      {/* Mobile/Tablet secondary nav when inside a course */}
+      {cid && (
+        <div className="lg:hidden border-t border-[var(--border-subtle)] px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto">
+          <div className="sm:hidden inline-flex items-center p-0.5 rounded-md bg-[var(--bg-subtle)] border border-[var(--border-subtle)] shrink-0 mr-1">
+            {ACTIVE_COURSE_BUNDLES.map((b) => (
+              <Link
+                key={b.meta.id}
+                to={`/${b.meta.id}`}
+                className={`px-1.5 py-0.5 rounded text-[10px] font-mono-tech font-bold uppercase ${
+                  b.meta.id === cid ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)]' : 'text-[var(--text-muted)]'
+                }`}
+              >
+                {b.meta.id}
+              </Link>
+            ))}
+          </div>
           {navItems.map((item) => {
             const active = isActive(item.to, item.exact);
             const Icon = item.icon;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams, Navigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FileCheck2,
@@ -11,17 +11,23 @@ import {
   FlaskConical,
   RotateCcw,
 } from 'lucide-react';
-import { VLSI_EXAM_QUESTIONS } from '../data/vlsi';
+import { getCourseBundle } from '../data/registry';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula, RichText } from '../components/MathBlock';
 
 export const ExamSimulatorPage: React.FC = () => {
+  const { courseId } = useParams();
+  const bundle = getCourseBundle(courseId);
   const [searchParams] = useSearchParams();
   const { solvedQuestions, markQuestionSolved } = useStudy();
 
-  const [part, setPart] = useState<'all' | 'digital' | 'analog'>('all');
+  const [part, setPart] = useState<string>('all');
   const [showHintMap, setShowHintMap] = useState<Record<string, boolean>>({});
   const [revealedStepsMap, setRevealedStepsMap] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    setPart('all');
+  }, [courseId]);
 
   const targetId = searchParams.get('q');
   useEffect(() => {
@@ -32,7 +38,14 @@ export const ExamSimulatorPage: React.FC = () => {
     }
   }, [targetId]);
 
-  const filtered = VLSI_EXAM_QUESTIONS.filter((q) => (part === 'all' ? true : q.part === part));
+  if (!bundle) {
+    return <Navigate to="/" replace />;
+  }
+
+  const cid = bundle.meta.id;
+  const questions = bundle.examQuestions;
+  const filtered = questions.filter((q) => (part === 'all' ? true : q.part === part));
+  const solvedInCourse = questions.filter((q) => solvedQuestions.includes(q.id)).length;
 
   const revealNextStep = (id: string, totalSteps: number) => {
     setRevealedStepsMap((prev) => {
@@ -55,15 +68,14 @@ export const ExamSimulatorPage: React.FC = () => {
 
   return (
     <div className="max-w-[1140px] mx-auto px-4 sm:px-6 py-8 space-y-6">
-      {/* Header */}
       <div className="studio-card rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="text-xs font-mono-tech uppercase tracking-widest text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
             <FileCheck2 className="w-3.5 h-3.5" />
-            FINAL EXAM STEP-BY-STEP SIMULATOR
+            {cid.toUpperCase()} · FINAL EXAM &amp; HOMEWORK STEP-BY-STEP SIMULATOR
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mt-1 m-0">
-            VLSI 期末真题与核心计算逐步精讲
+            {bundle.meta.titleZh} · 真题与作业逐步精讲
           </h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 mb-0">
             先自己动笔列出方程，卡壳时点击<strong>「查看思路提示」</strong>，再按<strong>「揭晓下一步」</strong>逐行对照验证！
@@ -72,34 +84,37 @@ export const ExamSimulatorPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <span className="font-mono-tech text-xs px-3 py-1.5 rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-bold">
-            已演练 {solvedQuestions.length} / {VLSI_EXAM_QUESTIONS.length}
+            已演练 {solvedInCourse} / {questions.length}
           </span>
           <div className="inline-flex p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
-            {(
-              [
-                ['all', '全部'],
-                ['digital', 'Digital (8)'],
-                ['analog', 'Analog (4)'],
-              ] as const
-            ).map(([v, lbl]) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setPart(v)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer ${
-                  part === v
-                    ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
-                    : 'text-[var(--text-secondary)]'
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
+            <button
+              type="button"
+              onClick={() => setPart('all')}
+              className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer ${
+                part === 'all' ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs' : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              全部
+            </button>
+            {bundle.parts.map((p) => {
+              const cnt = questions.filter((q) => q.part === p.id).length;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPart(p.id)}
+                  className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer ${
+                    part === p.id ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs' : 'text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'} ({cnt})
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Questions List */}
       <div className="space-y-5">
         {filtered.map((q, idx) => {
           const revealed = revealedStepsMap[q.id] || 0;
@@ -115,7 +130,6 @@ export const ExamSimulatorPage: React.FC = () => {
                 isSolved ? 'border-emerald-500/40' : ''
               }`}
             >
-              {/* Meta bar */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono-tech text-xs font-bold px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] text-[var(--text-primary)]">
@@ -123,7 +137,7 @@ export const ExamSimulatorPage: React.FC = () => {
                   </span>
                   <span
                     className={`px-2 py-0.5 rounded-md text-[11px] font-mono-tech font-semibold ${
-                      q.part === 'digital'
+                      q.part === bundle.parts[0]?.id
                         ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                         : 'bg-[var(--accent-indigo-soft)] text-[var(--accent-indigo)]'
                     }`}
@@ -143,14 +157,14 @@ export const ExamSimulatorPage: React.FC = () => {
                     </span>
                   )}
                   <Link
-                    to={`/vlsi/chapter/${q.relatedChapterId}`}
+                    to={`/${cid}/chapter/${q.relatedChapterId}`}
                     className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--accent-primary)]"
                   >
                     <BookOpen className="w-3.5 h-3.5" /> 讲义
                   </Link>
                   {q.relatedLabId && (
                     <Link
-                      to={`/vlsi/labs?lab=${q.relatedLabId}`}
+                      to={`/${cid}/labs?lab=${q.relatedLabId}`}
                       className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--accent-copper)]"
                     >
                       <FlaskConical className="w-3.5 h-3.5" /> 仿真
@@ -159,7 +173,6 @@ export const ExamSimulatorPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Prompt */}
               <div className="space-y-2">
                 <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text-primary)] m-0">
                   {q.title}
@@ -174,7 +187,6 @@ export const ExamSimulatorPage: React.FC = () => {
                 )}
               </div>
 
-              {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <button
                   type="button"
@@ -217,7 +229,6 @@ export const ExamSimulatorPage: React.FC = () => {
                 )}
               </div>
 
-              {/* Hint Box */}
               <AnimatePresence>
                 {hintVisible && (
                   <motion.div
@@ -234,7 +245,6 @@ export const ExamSimulatorPage: React.FC = () => {
                 )}
               </AnimatePresence>
 
-              {/* Step-by-step animated derivation */}
               {revealed > 0 && (
                 <div className="space-y-2.5 pt-2 border-t border-[var(--border-subtle)]">
                   {q.steps.slice(0, revealed).map((st, sIdx) => (

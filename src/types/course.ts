@@ -12,6 +12,26 @@ export type VlsiLabId =
   | 'diff-pair'
   | 'frequency-opamp';
 
+export type DipLabId =
+  | 'dip-color-sampling'
+  | 'dip-histogram'
+  | 'dip-spatial-filter'
+  | 'dip-frequency-filter'
+  | 'dip-restoration'
+  | 'dip-morphology'
+  | 'dip-compression'
+  | 'dip-segmentation';
+
+export type AnyLabId = VlsiLabId | DipLabId;
+
+export interface CoursePartConfig {
+  id: string;
+  label: string;
+  titleZh: string;
+  subtitle: string;
+  accent: 'primary' | 'indigo' | 'copper';
+}
+
 export interface CourseMeta {
   id: string;
   code: string;
@@ -21,6 +41,7 @@ export interface CourseMeta {
   status: CourseStatus;
   accent: 'teal' | 'copper' | 'indigo';
   tagline: string;
+  overviewSubtitle: string;
   textbooks: string[];
   tags: string[];
   moduleCount: number;
@@ -63,7 +84,7 @@ export interface ChapterSection {
   formulas?: KeyFormulaBox[];
   table?: ContentTable;
   callouts?: CalloutBlock[];
-  labId?: VlsiLabId;
+  labId?: AnyLabId;
   labCaption?: string;
   microCheck?: MicroCheck;
 }
@@ -71,7 +92,7 @@ export interface ChapterSection {
 export interface ChapterData {
   id: string;
   courseId: string;
-  part: 'digital' | 'analog';
+  part: string;
   partLabel: string;
   number: string;
   titleZh: string;
@@ -84,10 +105,21 @@ export interface ChapterData {
   sections: ChapterSection[];
 }
 
+export interface LabMetaItem {
+  id: AnyLabId;
+  courseId: string;
+  part: string;
+  titleZh: string;
+  titleEn: string;
+  subtitle: string;
+  chapterId: string;
+  tags: string[];
+}
+
 export interface FormulaCard {
   id: string;
   courseId: string;
-  part: 'digital' | 'analog';
+  part: string;
   category: string;
   name: string;
   lhs: string;
@@ -100,7 +132,7 @@ export interface FormulaCard {
 export interface FlashcardItem {
   id: string;
   courseId: string;
-  part: 'digital' | 'analog';
+  part: string;
   topic: string;
   front: string;
   frontLatex?: string;
@@ -120,7 +152,7 @@ export interface ExamQuestion {
   id: string;
   courseId: string;
   source: string;
-  part: 'digital' | 'analog';
+  part: string;
   topic: string;
   priority: 'A' | 'B';
   title: string;
@@ -132,5 +164,15 @@ export interface ExamQuestion {
   finalLatex?: string;
   quickCheck?: MicroCheck;
   relatedChapterId: string;
-  relatedLabId?: VlsiLabId;
+  relatedLabId?: AnyLabId;
+}
+
+export interface CourseBundle {
+  meta: CourseMeta;
+  parts: CoursePartConfig[];
+  chapters: ChapterData[];
+  labs: LabMetaItem[];
+  formulas: FormulaCard[];
+  flashcards: FlashcardItem[];
+  examQuestions: ExamQuestion[];
 }

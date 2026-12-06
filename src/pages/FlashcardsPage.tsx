@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useParams, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Layers,
@@ -10,33 +11,42 @@ import {
   AlertCircle,
   Shuffle,
 } from 'lucide-react';
-import { VLSI_FLASHCARDS } from '../data/vlsi';
+import { getCourseBundle } from '../data/registry';
 import { useStudy, CardMastery } from '../context/StudyContext';
 import { MathFormula, RichText } from '../components/MathBlock';
 
 export const FlashcardsPage: React.FC = () => {
+  const { courseId } = useParams();
+  const bundle = getCourseBundle(courseId);
   const { flashcardMastery, rateFlashcard } = useStudy();
-  const [filter, setFilter] = useState<'all' | 'digital' | 'analog' | 'unmastered'>('all');
+  const [filter, setFilter] = useState<string>('all');
   const [seed, setSeed] = useState(0);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
 
+  useEffect(() => {
+    setFilter('all');
+    setIndex(0);
+    setFlipped(false);
+  }, [courseId]);
+
+  const cards = bundle?.flashcards ?? [];
+
   const deck = useMemo(() => {
-    let list = VLSI_FLASHCARDS.filter((c) => {
-      if (filter === 'digital') return c.part === 'digital';
-      if (filter === 'analog') return c.part === 'analog';
+    let list = cards.filter((c) => {
       if (filter === 'unmastered') return flashcardMastery[c.id] !== 'mastered';
+      if (filter !== 'all') return c.part === filter;
       return true;
     });
     if (seed > 0) {
       list = [...list].sort((a, b) => {
-        const ha = (a.id.charCodeAt(3) * 31 + seed * 17) % 97;
-        const hb = (b.id.charCodeAt(3) * 31 + seed * 17) % 97;
+        const ha = (a.id.charCodeAt(a.id.length - 1) * 31 + seed * 17) % 97;
+        const hb = (b.id.charCodeAt(b.id.length - 1) * 31 + seed * 17) % 97;
         return ha - hb;
       });
     }
     return list;
-  }, [filter, flashcardMastery, seed]);
+  }, [cards, filter, flashcardMastery, seed]);
 
   const safeIdx = deck.length > 0 ? Math.min(index, deck.length - 1) : 0;
   const card = deck[safeIdx];
@@ -63,7 +73,6 @@ export const FlashcardsPage: React.FC = () => {
     [card, rateFlashcard, deck.length],
   );
 
-  // Keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -86,26 +95,29 @@ export const FlashcardsPage: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [goNext, goPrev, handleRate, flipped]);
 
-  const masteredTotal = VLSI_FLASHCARDS.filter((c) => flashcardMastery[c.id] === 'mastered').length;
-  const masteryPct = Math.round((masteredTotal / VLSI_FLASHCARDS.length) * 100);
+  if (!bundle) {
+    return <Navigate to="/" replace />;
+  }
+
+  const masteredTotal = cards.filter((c) => flashcardMastery[c.id] === 'mastered').length;
+  const masteryPct = Math.round((masteredTotal / Math.max(1, cards.length)) * 100);
 
   return (
     <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-8 space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="text-xs font-mono-tech uppercase tracking-widest text-[var(--accent-indigo)] font-semibold flex items-center gap-1.5">
             <Layers className="w-3.5 h-3.5" />
-            ACTIVE RECALL 3D FLASHCARD DECK
+            {bundle.meta.id.toUpperCase()} · ACTIVE RECALL 3D FLASHCARD DECK
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mt-1 m-0">
-            VLSI 期末核心概念 3D 记忆卡片
+            {bundle.meta.titleZh} · 核心概念 3D 记忆卡片
           </h1>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="font-mono-tech text-xs px-3 py-1.5 rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-semibold">
-            已掌握 {masteredTotal} / {VLSI_FLASHCARDS.length} ({masteryPct}%)
+            已掌握 {masteredTotal} / {cards.length} ({masteryPct}%)
           </span>
           <button
             type="button"
@@ -125,31 +137,36 @@ export const FlashcardsPage: React.FC = () => {
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
-          {(
-            [
-              ['all', `全部 (${VLSI_FLASHCARDS.length})`],
-              ['digital', 'Digital'],
-              ['analog', 'Analog'],
-              ['unmastered', '只刷未掌握'],
-            ] as const
-          ).map(([val, lbl]) => (
+          <button
+            type="button"
+            onClick={() => { setFilter('all'); setIndex(0); setFlipped(false); }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+              filter === 'all' ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs' : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            全部 ({cards.length})
+          </button>
+          {bundle.parts.map((p) => (
             <button
-              key={val}
+              key={p.id}
               type="button"
-              onClick={() => {
-                setFilter(val);
-                setIndex(0);
-                setFlipped(false);
-              }}
+              onClick={() => { setFilter(p.id); setIndex(0); setFlipped(false); }}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
-                filter === val
-                  ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
-                  : 'text-[var(--text-secondary)]'
+                filter === p.id ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs' : 'text-[var(--text-secondary)]'
               }`}
             >
-              {lbl}
+              {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => { setFilter('unmastered'); setIndex(0); setFlipped(false); }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+              filter === 'unmastered' ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs' : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            只刷未掌握
+          </button>
         </div>
 
         <div className="text-xs font-mono-tech text-[var(--text-muted)]">
@@ -157,7 +174,6 @@ export const FlashcardsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3D Flip Card Stage */}
       {card ? (
         <div className="space-y-5">
           <div className="perspective-1200">
@@ -167,7 +183,7 @@ export const FlashcardsPage: React.FC = () => {
               transition={{ type: 'spring', stiffness: 260, damping: 24 }}
               className="relative w-full min-h-[320px] sm:min-h-[350px] preserve-3d cursor-pointer select-none"
             >
-              {/* Front Face */}
+              {/* Front */}
               <div className="absolute inset-0 backface-hidden studio-card rounded-3xl p-6 sm:p-9 flex flex-col justify-between border-t-4 border-t-[var(--accent-primary)]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -208,7 +224,7 @@ export const FlashcardsPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Back Face */}
+              {/* Back */}
               <div
                 style={{ transform: 'rotateY(180deg)' }}
                 className="absolute inset-0 backface-hidden studio-card rounded-3xl p-6 sm:p-9 flex flex-col justify-between border-t-4 border-t-[var(--accent-copper)] bg-[var(--bg-elevated)]"
@@ -217,9 +233,7 @@ export const FlashcardsPage: React.FC = () => {
                   <span className="text-xs font-mono-tech font-bold text-[var(--accent-copper)] uppercase">
                     ANSWER · 核心解析
                   </span>
-                  <span className="font-mono-tech text-xs text-[var(--text-muted)]">
-                    {card.topic}
-                  </span>
+                  <span className="font-mono-tech text-xs text-[var(--text-muted)]">{card.topic}</span>
                 </div>
 
                 <div className="my-auto py-3 space-y-3">
@@ -245,7 +259,6 @@ export const FlashcardsPage: React.FC = () => {
             </motion.div>
           </div>
 
-          {/* Rating & Navigation Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"

@@ -12,12 +12,7 @@ import {
   Clock,
   EyeOff,
 } from 'lucide-react';
-import {
-  VLSI_CHAPTERS,
-  DIGITAL_VLSI_CHAPTERS,
-  ANALOG_VLSI_CHAPTERS,
-  getVlsiChapterById,
-} from '../data/vlsi';
+import { getCourseBundle } from '../data/registry';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula, RichText } from '../components/MathBlock';
 import { InteractiveCallout } from '../components/InteractiveCallout';
@@ -25,59 +20,64 @@ import { RecallQuizBlock } from '../components/RecallQuizBlock';
 import { LabRenderer } from '../components/LabRenderer';
 
 export const ChapterPage: React.FC = () => {
-  const { chapterId } = useParams();
+  const { courseId, chapterId } = useParams();
+  const bundle = getCourseBundle(courseId);
   const { isChapterComplete, toggleChapterComplete, clozeMode, toggleClozeMode } = useStudy();
-
-  const chapter = chapterId ? getVlsiChapterById(chapterId) : VLSI_CHAPTERS[0];
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [chapterId]);
+  }, [courseId, chapterId]);
 
-  if (!chapter) {
-    return <Navigate to="/vlsi" replace />;
+  if (!bundle) {
+    return <Navigate to="/" replace />;
   }
 
-  const idx = VLSI_CHAPTERS.findIndex((c) => c.id === chapter.id);
-  const prevChapter = idx > 0 ? VLSI_CHAPTERS[idx - 1] : null;
-  const nextChapter = idx < VLSI_CHAPTERS.length - 1 ? VLSI_CHAPTERS[idx + 1] : null;
+  const cid = bundle.meta.id;
+  const chapter = chapterId ? bundle.chapters.find((c) => c.id === chapterId) : bundle.chapters[0];
+  if (!chapter) {
+    return <Navigate to={`/${cid}`} replace />;
+  }
+
+  const idx = bundle.chapters.findIndex((c) => c.id === chapter.id);
+  const prevChapter = idx > 0 ? bundle.chapters[idx - 1] : null;
+  const nextChapter = idx < bundle.chapters.length - 1 ? bundle.chapters[idx + 1] : null;
   const done = isChapterComplete(chapter.id);
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)] xl:grid-cols-[252px_minmax(0,1fr)_224px] gap-6 items-start">
       {/* Left Sidebar Navigation */}
       <aside className="hidden lg:block sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-1 space-y-5">
-        {[
-          { label: 'PART I · DIGITAL CMOS', items: DIGITAL_VLSI_CHAPTERS },
-          { label: 'PART II · ANALOG CMOS', items: ANALOG_VLSI_CHAPTERS },
-        ].map((group) => (
-          <div key={group.label} className="space-y-1">
-            <div className="px-2.5 text-[10.5px] font-mono-tech font-bold tracking-wider text-[var(--text-muted)] uppercase mb-1.5">
-              {group.label}
+        {bundle.parts.map((partCfg) => {
+          const items = bundle.chapters.filter((c) => c.part === partCfg.id);
+          return (
+            <div key={partCfg.id} className="space-y-1">
+              <div className="px-2.5 text-[10.5px] font-mono-tech font-bold tracking-wider text-[var(--text-muted)] uppercase mb-1.5">
+                {partCfg.label}
+              </div>
+              {items.map((item) => {
+                const active = item.id === chapter.id;
+                const completed = isChapterComplete(item.id);
+                return (
+                  <Link
+                    key={item.id}
+                    to={`/${cid}/chapter/${item.id}`}
+                    className={`flex items-start gap-2 px-2.5 py-2 rounded-xl text-xs transition-all ${
+                      active
+                        ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-semibold'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <span className="font-mono-tech text-[10.5px] mt-0.5 opacity-80 shrink-0">
+                      {item.number}
+                    </span>
+                    <span className="flex-1 leading-snug">{item.titleZh}</span>
+                    {completed && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />}
+                  </Link>
+                );
+              })}
             </div>
-            {group.items.map((item) => {
-              const active = item.id === chapter.id;
-              const completed = isChapterComplete(item.id);
-              return (
-                <Link
-                  key={item.id}
-                  to={`/vlsi/chapter/${item.id}`}
-                  className={`flex items-start gap-2 px-2.5 py-2 rounded-xl text-xs transition-all ${
-                    active
-                      ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-semibold'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <span className="font-mono-tech text-[10.5px] mt-0.5 opacity-80 shrink-0">
-                    {item.number}
-                  </span>
-                  <span className="flex-1 leading-snug">{item.titleZh}</span>
-                  {completed && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+          );
+        })}
       </aside>
 
       {/* Main Content Reading Column */}
@@ -88,12 +88,11 @@ export const ChapterPage: React.FC = () => {
         transition={{ duration: 0.25 }}
         className="space-y-7 min-w-0"
       >
-        {/* Chapter Header */}
         <header className="studio-card rounded-3xl p-6 sm:p-7 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tech">
-              <Link to="/vlsi" className="text-[var(--text-muted)] hover:text-[var(--accent-primary)]">
-                VLSI
+              <Link to={`/${cid}`} className="text-[var(--text-muted)] hover:text-[var(--accent-primary)] uppercase">
+                {cid}
               </Link>
               <span className="text-[var(--text-muted)]">/</span>
               <span className="px-2 py-0.5 rounded bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-bold">
@@ -131,7 +130,6 @@ export const ChapterPage: React.FC = () => {
             <RichText text={chapter.summary} />
           </p>
 
-          {/* Learning objectives */}
           <div className="p-4 rounded-2xl bg-[var(--bg-subtle)]/70 border border-[var(--border-subtle)] space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)]">
               <Target className="w-3.5 h-3.5" />
@@ -147,7 +145,6 @@ export const ChapterPage: React.FC = () => {
           </div>
         </header>
 
-        {/* Sections */}
         {chapter.sections.map((sec) => (
           <section key={sec.id} id={sec.id} className="scroll-mt-24 space-y-4">
             <div className="border-b border-[var(--border-subtle)] pb-2">
@@ -177,7 +174,6 @@ export const ChapterPage: React.FC = () => {
               </ul>
             )}
 
-            {/* Key Formula Boxes (with Cloze Memory support!) */}
             {sec.formulas?.map((f, i) => (
               <div
                 key={i}
@@ -202,7 +198,6 @@ export const ChapterPage: React.FC = () => {
               </div>
             ))}
 
-            {/* Reference Table */}
             {sec.table && (
               <div className="studio-card rounded-2xl overflow-hidden">
                 {sec.table.caption && (
@@ -244,20 +239,15 @@ export const ChapterPage: React.FC = () => {
               </div>
             )}
 
-            {/* Embedded Interactive Simulation Lab */}
             {sec.labId && <LabRenderer labId={sec.labId} caption={sec.labCaption} />}
-
-            {/* Callouts */}
             {sec.callouts?.map((c, i) => (
               <InteractiveCallout key={i} callout={c} />
             ))}
-
-            {/* Inline Active Recall Quiz */}
             {sec.microCheck && <RecallQuizBlock check={sec.microCheck} />}
           </section>
         ))}
 
-        {/* Bottom Chapter Pagination + Complete Toggle */}
+        {/* Bottom Pagination */}
         <footer className="pt-6 border-t border-[var(--border-subtle)] space-y-4">
           <div className="flex items-center justify-center">
             <button
@@ -277,7 +267,7 @@ export const ChapterPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {prevChapter ? (
               <Link
-                to={`/vlsi/chapter/${prevChapter.id}`}
+                to={`/${cid}/chapter/${prevChapter.id}`}
                 className="studio-card rounded-2xl p-4 hover:border-[var(--accent-primary)] transition-colors flex items-center gap-3"
               >
                 <ArrowLeft className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
@@ -294,7 +284,7 @@ export const ChapterPage: React.FC = () => {
 
             {nextChapter && (
               <Link
-                to={`/vlsi/chapter/${nextChapter.id}`}
+                to={`/${cid}/chapter/${nextChapter.id}`}
                 className="studio-card rounded-2xl p-4 hover:border-[var(--accent-primary)] transition-colors flex items-center justify-end gap-3 text-right"
               >
                 <div className="min-w-0">
@@ -350,18 +340,18 @@ export const ChapterPage: React.FC = () => {
             {clozeMode ? '关闭公式背诵遮罩' : '开启公式背诵遮罩'}
           </button>
           <Link
-            to="/vlsi/formulas"
+            to={`/${cid}/formulas`}
             className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
           >
             <Sigma className="w-3.5 h-3.5" />
             打开公式速查墙
           </Link>
           <Link
-            to="/vlsi/exam"
+            to={`/${cid}/exam`}
             className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
           >
             <FileCheck2 className="w-3.5 h-3.5" />
-            刷相关期末真题
+            刷相关真题与作业
           </Link>
         </div>
       </aside>

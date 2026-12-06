@@ -1,15 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useParams, Navigate } from 'react-router-dom';
 import { Eye, EyeOff, Sigma, Star, Search } from 'lucide-react';
-import { VLSI_FORMULAS } from '../data/vlsi';
+import { getCourseBundle } from '../data/registry';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula, RichText } from '../components/MathBlock';
 
 export const FormulaSheetPage: React.FC = () => {
+  const { courseId } = useParams();
+  const bundle = getCourseBundle(courseId);
   const { clozeMode, toggleClozeMode } = useStudy();
-  const [part, setPart] = useState<'all' | 'digital' | 'analog'>('all');
+  const [part, setPart] = useState<string>('all');
   const [query, setQuery] = useState('');
 
-  const filtered = VLSI_FORMULAS.filter((f) => {
+  useEffect(() => {
+    setPart('all');
+    setQuery('');
+  }, [courseId]);
+
+  if (!bundle) {
+    return <Navigate to="/" replace />;
+  }
+
+  const filtered = bundle.formulas.filter((f) => {
     if (part !== 'all' && f.part !== part) return false;
     if (query.trim()) {
       const q = query.trim().toLowerCase();
@@ -20,18 +32,17 @@ export const FormulaSheetPage: React.FC = () => {
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-6">
-      {/* Header & Global Cloze Switch */}
       <div className="studio-card rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="text-xs font-mono-tech uppercase tracking-widest text-[var(--accent-primary)] font-semibold flex items-center gap-1.5">
             <Sigma className="w-3.5 h-3.5" />
-            EXAM-EVE FORMULA WALL · BLUR-TO-RECALL
+            {bundle.meta.id.toUpperCase()} · EXAM-EVE FORMULA WALL · BLUR-TO-RECALL
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)] mt-1 m-0">
-            VLSI 期末考前核心公式墙
+            {bundle.meta.titleZh} · 考前核心公式墙
           </h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 mb-0">
-            精选 20 组数字与模拟必背公式。点击右侧按钮开启<strong>背诵遮罩模式</strong>：等号右边自动模糊，脑中先推导再悬停或点击核对！
+            精选 {bundle.formulas.length} 组必背公式。点击右侧按钮开启<strong>背诵遮罩模式</strong>：等号右边自动模糊，脑中先推导再悬停或点击核对！
           </p>
         </div>
 
@@ -52,24 +63,29 @@ export const FormulaSheetPage: React.FC = () => {
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-subtle)]">
-          {(
-            [
-              ['all', `全部 (${VLSI_FORMULAS.length})`],
-              ['digital', 'Digital CMOS'],
-              ['analog', 'Analog CMOS'],
-            ] as const
-          ).map(([v, lbl]) => (
+          <button
+            type="button"
+            onClick={() => setPart('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+              part === 'all'
+                ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            全部 ({bundle.formulas.length})
+          </button>
+          {bundle.parts.map((p) => (
             <button
-              key={v}
+              key={p.id}
               type="button"
-              onClick={() => setPart(v)}
+              onClick={() => setPart(p.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
-                part === v
+                part === p.id
                   ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              {lbl}
+              {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'}
             </button>
           ))}
         </div>
@@ -79,13 +95,12 @@ export const FormulaSheetPage: React.FC = () => {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="过滤公式：如 Miller、Body、Logical..."
+            placeholder="过滤公式关键词..."
             className="flex-1 bg-transparent outline-none text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
           />
         </div>
       </div>
 
-      {/* Formula Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map((f) => (
           <div
@@ -97,7 +112,7 @@ export const FormulaSheetPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <span
                     className={`px-2 py-0.5 rounded-md text-[10.5px] font-mono-tech font-semibold ${
-                      f.part === 'digital'
+                      f.part === bundle.parts[0]?.id
                         ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
                         : 'bg-[var(--accent-indigo-soft)] text-[var(--accent-indigo)]'
                     }`}
@@ -113,7 +128,6 @@ export const FormulaSheetPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Formula expression with LHS visible and RHS blurred when clozeMode=true */}
               <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] overflow-x-auto flex items-center gap-2 flex-wrap">
                 <MathFormula latex={f.lhs} />
                 <MathFormula latex={f.rhs} cloze={clozeMode} />
