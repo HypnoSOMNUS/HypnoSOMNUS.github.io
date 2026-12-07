@@ -176,6 +176,7 @@ export const MosfetPhysicsLab: React.FC = () => {
             {/* Inversion channel wedge */}
             {region !== 'cutoff' && (
               <motion.polygon
+                points={`115,75 ${115 + channelLengthPx},75 ${115 + channelLengthPx},${75 + channelRightH} 115,${75 + channelLeftH}`}
                 animate={{
                   points: `115,75 ${115 + channelLengthPx},75 ${115 + channelLengthPx},${75 + channelRightH} 115,${75 + channelLeftH}`,
                 }}

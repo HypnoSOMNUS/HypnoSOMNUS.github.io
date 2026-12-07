@@ -261,7 +261,12 @@ export const EulerStickLab: React.FC = () => {
 
           {/* Step >= 2: Diffusion strips */}
           {step >= 2 && (
-            <motion.g initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.45 }}>
+            <motion.g
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.45 }}
+              style={{ transformBox: 'fill-box', transformOrigin: 'left center' }}
+            >
               {/* p-diffusion */}
               <line x1={nodeXs[0] - 8} y1="74" x2={nodeXs[nodeXs.length - 1] + 8} y2="74" stroke="#eab308" strokeWidth="7" strokeLinecap="round" />
               <text x={W - 40} y="78" fill="#ca8a04" className="dark:fill-yellow-400" fontSize="10" fontWeight="700" fontFamily="JetBrains Mono">p+</text>
@@ -296,7 +301,13 @@ export const EulerStickLab: React.FC = () => {
                 initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.9 }}
               />
               {polyXs.map((px, i) => (
-                <motion.g key={i} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: i * 0.1 }}>
+                <motion.g
+                  key={i}
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: i * 0.1 }}
+                  style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                >
                   <circle cx={px} cy="106" r="16" fill="var(--bg-surface)" stroke="var(--accent-copper)" strokeWidth="2.5" />
                   <text x={px} y="110" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="700" fontFamily="JetBrains Mono">
                     {preset.eulerOrder[i]}

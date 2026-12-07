@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 
 type PassScenario = 'nmos-1' | 'nmos-0' | 'pmos-1' | 'pmos-0' | 'chain-q18';
 
@@ -187,26 +186,33 @@ export const PassTransistorAndGateLab: React.FC = () => {
                     <line x1="298" y1="148" x2="322" y2="148" stroke="var(--text-secondary)" strokeWidth="2" />
                     <text x="334" y="122" fill="var(--text-muted)" fontSize="11" fontFamily="JetBrains Mono">C_L</text>
 
-                    {/* Voltage Level Bar */}
-                    <rect x="360" y="34" width="28" height="114" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-                    <motion.rect
-                      x="362"
-                      y={146 - (passRes.vout / Math.max(0.1, vdd)) * 110}
-                      width="24"
-                      height={Math.max(3, (passRes.vout / Math.max(0.1, vdd)) * 110)}
-                      rx="4"
-                      animate={{
-                        y: 146 - (passRes.vout / Math.max(0.1, vdd)) * 110,
-                        height: Math.max(3, (passRes.vout / Math.max(0.1, vdd)) * 110),
-                      }}
-                      fill={passRes.strong ? '#10b981' : '#f59e0b'}
-                    />
-                    <text x="348" y="25" fill="var(--text-primary)" fontSize="12" fontWeight="700" fontFamily="JetBrains Mono">
+                    {/* Voltage Level Gauge */}
+                    <rect x="358" y="34" width="30" height="114" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+                    {(() => {
+                      const ratio = Math.max(0, Math.min(1, passRes.vout / Math.max(0.1, vdd)));
+                      const barH = Math.max(4, ratio * 108);
+                      const barY = 145 - barH;
+                      return (
+                        <rect
+                          x="361"
+                          y={barY}
+                          width="24"
+                          height={barH}
+                          rx="4"
+                          fill={passRes.strong ? '#10b981' : '#f59e0b'}
+                          style={{ transition: 'y 0.28s ease, height 0.28s ease, fill 0.25s ease' }}
+                        />
+                      );
+                    })()}
+                    <text x="373" y="25" textAnchor="middle" fill="var(--text-primary)" fontSize="12" fontWeight="700" fontFamily="JetBrains Mono">
                       {passRes.vout.toFixed(2)}V
                     </text>
+                    <text x="373" y="162" textAnchor="middle" fill="var(--text-muted)" fontSize="9.5" fontFamily="JetBrains Mono">
+                      0~{vdd.toFixed(1)}V
+                    </text>
                     {!passRes.strong && (
-                      <text x="275" y="64" fill="#f59e0b" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono">
-                        损失一个 |V_t|!
+                      <text x="292" y="64" textAnchor="middle" fill="#f59e0b" fontSize="10.5" fontWeight="700" fontFamily="JetBrains Mono">
+                        损失一个 |Vt|!
                       </text>
                     )}
                   </>

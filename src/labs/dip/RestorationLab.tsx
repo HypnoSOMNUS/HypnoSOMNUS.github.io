@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 
 export const RestorationLab: React.FC = () => {
   const [tab, setTab] = useState<'contra' | 'wiener' | 'notch'>('contra');
@@ -241,11 +240,15 @@ export const RestorationLab: React.FC = () => {
               <text x="118" y="96" fill="#94a3b8" fontSize="9" fontFamily="JetBrains Mono">DC(0,0)</text>
 
               {/* Conjugate impulse pair from diagonal sine wave */}
-              <motion.circle cx="155" cy="55" r="14" fill="none" stroke="#f43f5e" strokeWidth="2.2" strokeDasharray="4 2" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 1.8, repeat: Infinity }} />
+              <circle cx="155" cy="55" r="14" fill="none" stroke="#f43f5e" strokeWidth="2.2" strokeDasharray="4 2">
+                <animate attributeName="r" values="13;16;13" dur="1.8s" repeatCount="indefinite" />
+              </circle>
               <circle cx="155" cy="55" r="4.5" fill="#fbbf24" />
-              <text x="140" y="37" fill="#fbbf24" fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono">(+u₀,+v₀)</text>
+              <text x="140" y="34" fill="#fbbf24" fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono">(+u₀,+v₀)</text>
 
-              <motion.circle cx="65" cy="145" r="14" fill="none" stroke="#f43f5e" strokeWidth="2.2" strokeDasharray="4 2" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 1.8, repeat: Infinity }} />
+              <circle cx="65" cy="145" r="14" fill="none" stroke="#f43f5e" strokeWidth="2.2" strokeDasharray="4 2">
+                <animate attributeName="r" values="13;16;13" dur="1.8s" repeatCount="indefinite" />
+              </circle>
               <circle cx="65" cy="145" r="4.5" fill="#fbbf24" />
               <text x="35" y="170" fill="#fbbf24" fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono">(-u₀,-v₀)</text>
             </svg>

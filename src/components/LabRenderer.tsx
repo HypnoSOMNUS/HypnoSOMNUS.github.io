@@ -70,7 +70,7 @@ export const LabRenderer: React.FC<LabRendererProps> = ({ labId, caption }) => {
   return (
     <div className="my-6 studio-card rounded-2xl overflow-hidden border border-[var(--border-strong)]/60">
       <div className="px-4 py-2.5 bg-[var(--bg-subtle)]/80 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-mono-tech font-semibold uppercase tracking-wider text-[var(--accent-copper)] shrink-0">
+        <div className="flex items-center gap-2 text-xs font-mono-tech font-semibold uppercase tracking-wider text-[var(--accent-copper)] shrink-0 whitespace-nowrap">
           <FlaskConical className="w-3.5 h-3.5" />
           <span>Interactive Simulation Lab</span>
         </div>
