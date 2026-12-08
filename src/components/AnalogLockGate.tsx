@@ -11,8 +11,8 @@ interface AnalogLockCardProps {
 }
 
 export const AnalogLockCard: React.FC<AnalogLockCardProps> = ({
-  title = 'VLSI Part II · Analog CMOS 加密专区',
-  subtitle = '该模块的全部讲义、公式、闪卡、交互实验与 5 年模拟真题已使用 AES-256-GCM 密文存储，输入正确密码后将在本地实时解密。',
+  title = 'Analog 专区 & 全部真题/作业解析 · 加密保护',
+  subtitle = 'VLSI Part II (Analog CMOS) 全部内容以及 VLSI / DIP 所有卷子与作业题的思路提示、详细解析和最终答案均已使用 AES-256-GCM 密文存储，输入正确密码后将在本地实时解密。',
   compact = false,
   onUnlocked,
 }) => {

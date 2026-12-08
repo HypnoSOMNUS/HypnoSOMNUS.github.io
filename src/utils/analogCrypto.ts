@@ -1,12 +1,20 @@
 import {
   ChapterData,
   ExamQuestion,
+  ExamStep,
   ExamTopicFrequency,
   FlashcardItem,
   FormulaCard,
   LabMetaItem,
 } from '../types/course';
 import { EncryptedVaultBlob, VLSI_ANALOG_VAULT } from '../data/vlsi/analogVault.enc';
+
+export interface EncryptedExamSolution {
+  hint: string;
+  steps: ExamStep[];
+  finalAnswer: string;
+  finalLatex?: string;
+}
 
 export interface AnalogVaultPayload {
   chapters: ChapterData[];
@@ -15,6 +23,7 @@ export interface AnalogVaultPayload {
   flashcards: FlashcardItem[];
   examQuestions: ExamQuestion[];
   analyticsTopics: ExamTopicFrequency[];
+  solutionsById?: Record<string, EncryptedExamSolution>;
 }
 
 function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {

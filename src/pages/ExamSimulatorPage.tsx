@@ -39,6 +39,13 @@ export const ExamSimulatorPage: React.FC = () => {
     setYearFilter('all');
   }, [courseId]);
 
+  useEffect(() => {
+    if (!isAnalogUnlocked) {
+      setShowHintMap({});
+      setRevealedStepsMap({});
+    }
+  }, [isAnalogUnlocked]);
+
   const targetId = searchParams.get('q');
   useEffect(() => {
     if (targetId) {
@@ -185,15 +192,34 @@ export const ExamSimulatorPage: React.FC = () => {
                       : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {yr === 'Review' ? 'Review/讲义' : `${yr}-12 真题`} ({cnt})
+                  {yr === 'Review' ? '作业/Review' : `${yr}-12 真题`} ({cnt})
                 </button>
               );
             })}
           </div>
         )}
+        {/* Locked-Solutions Status Banner */}
+        {!isAnalogUnlocked && (
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[var(--border-subtle)] text-xs">
+            <span className="inline-flex items-center gap-2 text-[var(--text-secondary)]">
+              <Lock className="w-3.5 h-3.5 text-[var(--accent-indigo)] shrink-0" />
+              <span>
+                <strong>答案与详细解析已 AES-256-GCM 加密：</strong>
+                未解锁状态下可先浏览题干独立演练，输入密码后即可在本地实时解密全部思路提示、逐步推导与最终答案
+                {cid === 'vlsi' ? '（含 VLSI Analog 专区）' : ''}。
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setUnlockModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--accent-indigo)] text-white font-semibold cursor-pointer hover:opacity-92 shrink-0"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              输入密码解锁全部答案与解析
+            </button>
+          </div>
+        )}
       </div>
-
-      {/* 5-Year Past-Exam Analytics & Blueprint Board */}
       {analytics && (
         <div className="studio-card rounded-3xl overflow-hidden border border-[var(--border-subtle)]">
           <button
@@ -451,7 +477,7 @@ export const ExamSimulatorPage: React.FC = () => {
 
                 <div className="space-y-2">
                   <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text-primary)] m-0">
-                    {q.title}
+                    <RichText text={q.title} />
                   </h2>
                   <p className="text-sm text-[var(--text-secondary)] leading-relaxed m-0 whitespace-pre-line">
                     <RichText text={q.prompt} />
@@ -464,49 +490,68 @@ export const ExamSimulatorPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowHintMap((p) => ({ ...p, [q.id]: !p[q.id] }))}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold cursor-pointer hover:bg-amber-500/18"
-                  >
-                    <Lightbulb className="w-3.5 h-3.5" />
-                    {hintVisible ? '隐藏思路提示' : '查看思路提示'}
-                  </button>
+                  {q.steps.length === 0 ? (
+                    <div className="w-full flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 rounded-2xl border border-dashed border-[var(--accent-indigo)]/40 bg-[var(--accent-indigo-soft)]/35">
+                      <span className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                        <Lock className="w-3.5 h-3.5 text-[var(--accent-indigo)] shrink-0" />
+                        <span>本题的思路提示、完整逐步推导与最终答案已 AES-256-GCM 密文锁定</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setUnlockModalOpen(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-indigo)] text-white text-xs font-semibold cursor-pointer hover:opacity-92"
+                      >
+                        <Lock className="w-3 h-3" />
+                        输入密码解锁答案与解析
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setShowHintMap((p) => ({ ...p, [q.id]: !p[q.id] }))}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold cursor-pointer hover:bg-amber-500/18"
+                      >
+                        <Lightbulb className="w-3.5 h-3.5" />
+                        {hintVisible ? '隐藏思路提示' : '查看思路提示'}
+                      </button>
 
-                  {!allShown && (
-                    <button
-                      type="button"
-                      onClick={() => revealNextStep(q.id, q.steps.length)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-semibold cursor-pointer hover:opacity-92"
-                    >
-                      揭晓第 {revealed + 1} / {q.steps.length} 步
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                      {!allShown && (
+                        <button
+                          type="button"
+                          onClick={() => revealNextStep(q.id, q.steps.length)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--accent-primary)] text-white text-xs font-semibold cursor-pointer hover:opacity-92"
+                        >
+                          揭晓第 {revealed + 1} / {q.steps.length} 步
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      )}
 
-                  {!allShown && (
-                    <button
-                      type="button"
-                      onClick={() => revealAllSteps(q.id, q.steps.length)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                    >
-                      <Eye className="w-3.5 h-3.5" /> 展开完整解析
-                    </button>
-                  )}
+                      {!allShown && (
+                        <button
+                          type="button"
+                          onClick={() => revealAllSteps(q.id, q.steps.length)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" /> 展开完整解析
+                        </button>
+                      )}
 
-                  {revealed > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => resetQuestion(q.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3" /> 收起重练
-                    </button>
+                      {revealed > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => resetQuestion(q.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                        >
+                          <RotateCcw className="w-3 h-3" /> 收起重练
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
 
                 <AnimatePresence>
-                  {hintVisible && (
+                  {q.hint && hintVisible && (
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
@@ -521,7 +566,7 @@ export const ExamSimulatorPage: React.FC = () => {
                   )}
                 </AnimatePresence>
 
-                {revealed > 0 && (
+                {q.steps.length > 0 && revealed > 0 && (
                   <div className="space-y-2.5 pt-2 border-t border-[var(--border-subtle)]">
                     {q.steps.slice(0, revealed).map((st, sIdx) => (
                       <motion.div
@@ -531,7 +576,7 @@ export const ExamSimulatorPage: React.FC = () => {
                         className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1.5"
                       >
                         <div className="text-xs font-mono-tech font-bold text-[var(--accent-primary)]">
-                          STEP {sIdx + 1} · {st.title}
+                          STEP {sIdx + 1} · <RichText text={st.title} />
                         </div>
                         <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed m-0 whitespace-pre-line">
                           <RichText text={st.detail} />
