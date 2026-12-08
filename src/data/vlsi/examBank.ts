@@ -208,22 +208,44 @@ export const VLSI_EXAM_QUESTIONS: ExamQuestion[] = [
   {
     "id": "eq-2023-q1",
     "courseId": "vlsi",
-    "source": "2023-12 真题 Q1 (b)–(e)",
+    "source": "2023-12 真题 Q1 (a)–(e)",
     "year": "2023",
-    "marks": 20,
+    "marks": 25,
     "alsoAppeared": [
       "2025 Q1(a)/(e)"
     ],
     "part": "digital",
-    "topic": "Inverter Chain FO4, Stick-to-Cross-Section, Body Effect & Symmetry",
+    "topic": "Pass Chain, Inverter Chain FO4, Stick Cross-Section, Body Effect & V_th",
     "priority": "A",
-    "title": "【2023 真题 Q1 精选】输出 Pad 反相器链 FO4 优化、NAND2 棒图剖面、体效应与反相器对称性陷阱",
-    "prompt": "(b) 输出 Pad 反相器链首级 $C_{in}=20\\text{ fF}$ 驱动片外负载 $10\\text{ pF}$，求最优级数及最小延时（FO4 单位）[5]；(c) 读图 Q1(c) 棒图写逻辑函数并画 X–X' 剖面图 [5]；(d) 什么是体效应及其对 $V_t$ 的影响 [5]；(e) CMOS 反相器 $\\mu_n C_{ox}=100, \\mu_p C_{ox}=220\\,\\mu\\text{A/V}^2$（2023 卷面原值！），$V_{T0,n}=0.6\\text{ V}, V_{T0,p}=-0.82\\text{ V}, V_{DD}=3.0\\text{ V}$，判能否完全对称并求 $V_{th}=1.3\\text{ V}$ 时的 $\\beta_n/\\beta_p$ 与 $W_p/W_n$ [5]。",
+    "title": "【2023 真题 Q1 全解】双 NMOS 传输管、输出 Pad 反相器链 FO4、NAND2 棒图剖面、体效应与反相器对称性",
+    "prompt": "(a) 两串联 NMOS 传输管（两栅均接 $V_{DD}=2.5\\text{ V}, V_{tn}=0.5\\text{ V}$，忽略体效应），求 $V_{in}=0, 1.1, 2.2\\text{ V}$ 时的 $V_x, V_{out}$ [5]；(b) 输出 Pad 反相器链首级 $C_{in}=20\\text{ fF}$ 驱动片外负载 $10\\text{ pF}$，求最优级数及最小延时（FO4 单位）[5]；(c) 读图 Q1(c) 棒图写逻辑函数并画 X–X' 剖面图 [5]；(d) 什么是体效应及其对 $V_t$ 的影响 [5]；(e) CMOS 反相器 $\\mu_n C_{ox}=100, \\mu_p C_{ox}=220\\,\\mu\\text{A/V}^2$（2023 卷面原值！），$V_{T0,n}=0.6\\text{ V}, V_{T0,p}=-0.82\\text{ V}, V_{DD}=3.0\\text{ V}$，判能否完全对称并求 $V_{th}=1.3\\text{ V}$ 时的 $\\beta_n/\\beta_p$ 与 $W_p/W_n$ [5]。",
     "hint": "",
     "steps": [],
     "finalAnswer": "",
     "relatedChapterId": "d3-mosfet-nonideal",
     "relatedLabId": "mosfet-physics"
+  },
+  {
+    "id": "eq-2023-q2",
+    "courseId": "vlsi",
+    "source": "2023-12 真题 Q2",
+    "year": "2023",
+    "marks": 25,
+    "alsoAppeared": [
+      "2024 Q2 (AOI31)",
+      "Review p19"
+    ],
+    "part": "digital",
+    "topic": "Compound CMOS Gate 4-Part Design (AOI31)",
+    "priority": "A",
+    "title": "【2023 真题 Q2 压轴】4 输入静态 CMOS AOI31 门 Z = ¬(ABC + D) 四连问全解",
+    "prompt": "针对 4 输入静态 CMOS 逻辑门 $Z = \\overline{ABC + D}$：(a) 用最少晶体管数画出晶体管级原理图 [8]；(b) 画出包含合并有源区与衬底/阱连接的 Stick Diagram 并清晰标注各层 [7]；(c) 对齐单位反相器（$W_{ni}=1, W_{pi}=2$）进行每颗晶体管的 Sizing [5]；(d) 假设轨道间距为 $8\\lambda$，估算该版图面积 [5]。",
+    "promptLatex": "Z = \\overline{A\\cdot B\\cdot C + D}",
+    "hint": "",
+    "steps": [],
+    "finalAnswer": "",
+    "relatedChapterId": "d2-stick-sizing",
+    "relatedLabId": "euler-stick"
   },
   {
     "id": "eq-2022-q1",
@@ -264,24 +286,65 @@ export const VLSI_EXAM_QUESTIONS: ExamQuestion[] = [
     "relatedLabId": "euler-stick"
   },
   {
-    "id": "eq-2018-digital",
+    "id": "eq-2018-q1",
     "courseId": "vlsi",
-    "source": "2018-12 真题 Section A (Q1–Q3)",
+    "source": "2018-12 真题 Q1 (a)–(e)",
     "year": "2018",
-    "marks": 50,
+    "marks": 20,
     "alsoAppeared": [
-      "Review Q1-3 / Q2-2"
+      "2024 Q1(d)",
+      "Review Q1-3"
     ],
     "part": "digital",
-    "topic": "Chip Power, 5-VTC Ranking, 12-6-9 LE, CLA & μ_n=3μ_p Gate",
+    "topic": "Chip Power, Single Pass, 5-VTC Ranking, NAND4 & 12-6-9 LE",
     "priority": "A",
-    "title": "【2018 真题 Digital 精华】芯片动态功耗、5 曲线 VTC 排序、12-6-9 路径优化与 μ_n=3μ_p 复合门延时",
-    "prompt": "汇总 2018-12（2019.01 考）Section A 核心题：Q1(a) $\\alpha=0.1, 450\\text{ pF/mm}^2, 70\\text{ mm}^2, 500\\text{ MHz}, V_{DD}=1\\text{ V}$ 芯片功耗 [4]；Q1(b) 单颗 NMOS 传输管 ($V_{DD}=1.0\\text{ V}, V_t=0.4\\text{ V}$) 求 $V_{in}=0, 0.5, 0.8, 1.0\\text{ V}$ 输出 [4]；Q1(c) 五种尺寸反相器 ($\\mu_n=2\\mu_p$) 与 5 条 VTC 曲线对应 [4]；Q1(e) 3 级路径各努力 $12, 6, 9$，求最佳级数与改进方案 [4]；Q3 已知 $\\tau=3 R_n C_g, R_p=3 R_n$（$\\mu_n=3\\mu_p$），对 $out = \\overline{a(bc+d)}$ 做 Sizing 及驱动 $20 C_g$ 的单位管最坏上升/下降延时 [15]。",
+    "title": "【2018 真题 Q1 全解】芯片动态功耗、单管传输、5 曲线 VTC 排序、4 输入 NAND 与 12-6-9 路径优化",
+    "prompt": "(a) 随机逻辑芯片 $\\alpha=0.1$，开关电容 $450\\text{ pF/mm}^2$，面积 $70\\text{ mm}^2$，$500\\text{ MHz}$，$V_{DD}=1.0\\text{ V}$，估算动态功耗 [4]；(b) 单颗 NMOS 传输管（栅接 $V_{DD}=1.0\\text{ V}, V_t=0.4\\text{ V}$，忽略体效应），求 $V_{in}=0, 0.5, 0.8, 1.0\\text{ V}$ 时的 $V_{out}$ [4]；(c) 五种尺寸反相器 `(A)–(E)`（$\\mu_n=2\\mu_p$）与图 1(c) 五条 VTC 曲线 `(1)–(5)` 对应关系 [4]；(d) 按单位反相器（$\\mu_n=2\\mu_p$）画 4 输入 NAND 门并计算逻辑努力 $g$ [4]；(e) 某 3 级路径各级努力为 $12, 6, 9$，能否改进？最佳级数是多少？给出修改建议 [4]。",
     "hint": "",
     "steps": [],
     "finalAnswer": "",
     "relatedChapterId": "d5-logical-effort",
     "relatedLabId": "inverter-vtc"
+  },
+  {
+    "id": "eq-2018-q2",
+    "courseId": "vlsi",
+    "source": "2018-12 真题 Q2",
+    "year": "2018",
+    "marks": 15,
+    "alsoAppeared": [
+      "Review Q2-2 (p59–60)",
+      "HW Q3"
+    ],
+    "part": "digital",
+    "topic": "4-bit CLA Carry-Generate Compound Gate",
+    "priority": "A",
+    "title": "【2018 真题 Q2 全解】4-bit 超前进位加法器进位门 ¬G 原理图、零断开欧拉棒图与面积估算",
+    "prompt": "超前进位加法器 (CLA) 计算 $G = G_3 + P_3\\big(G_2 + P_2(G_1 + P_1 G_0)\\big)$。设计单个静态 CMOS 复合门输出 $\\overline{G}$：(a) 画出晶体管级原理图 [6]；(b) 画出 Stick Diagram [6]；(c) 根据 Stick Diagram 估算面积 [3]。",
+    "promptLatex": "\\overline{G} = \\overline{G_3 + P_3\\big(G_2 + P_2(G_1 + P_1 G_0)\\big)}",
+    "hint": "",
+    "steps": [],
+    "finalAnswer": "",
+    "relatedChapterId": "d2-stick-sizing",
+    "relatedLabId": "euler-stick"
+  },
+  {
+    "id": "eq-2018-q3",
+    "courseId": "vlsi",
+    "source": "2018-12 真题 Q3",
+    "year": "2018",
+    "marks": 15,
+    "part": "digital",
+    "topic": "Complex Gate Sizing (μ_n=3μ_p) & Worst-Case RC Delay",
+    "priority": "A",
+    "title": "【2018 真题 Q3 全解】μ_n = 3μ_p 工艺下复合门 out = ¬(a(bc+d)) 设计、Sizing 与 20 C_g 最坏延时",
+    "prompt": "定义 $\\tau = 3 R_n C_g$，单位 PMOS 电阻 $R_p = 3 R_n$（$\\mu_n = 3\\mu_p$）。对复合门 $\\text{out} = \\overline{a\\cdot(bc + d)}$：(a) 用最少管数画出 PMOS/NMOS 原理图 [6]；(b) 对齐单位反相器上升/下降电阻完成 Sizing [6]；(c) 若所有管均为单位尺寸 ($W/L=90\\text{ nm}/60\\text{ nm}$)、忽略内部扩散电容、驱动 $20 C_g$ 负载，求最坏上升与下降延时（以 $\\tau$ 为单位）[3]。",
+    "promptLatex": "\\text{out} = \\overline{a\\cdot(b\\cdot c + d)}, \\qquad \\tau = 3 R_n C_g, \\quad R_p = 3 R_n",
+    "hint": "",
+    "steps": [],
+    "finalAnswer": "",
+    "relatedChapterId": "d2-stick-sizing",
+    "relatedLabId": "pass-and-gate"
   },
   {
     "id": "eq-hw-q1-q3",
