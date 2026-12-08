@@ -4,6 +4,7 @@ import { ANALOG_VLSI_CHAPTERS } from './analogChapters';
 import { VLSI_FORMULAS } from './formulas';
 import { VLSI_FLASHCARDS } from './flashcards';
 import { VLSI_EXAM_ANALYTICS, VLSI_EXAM_QUESTIONS } from './examBank';
+import { VLSI_ANALOG_VAULT } from './analogVault.enc';
 
 export const VLSI_CHAPTERS = [...DIGITAL_VLSI_CHAPTERS, ...ANALOG_VLSI_CHAPTERS];
 export {
@@ -13,6 +14,7 @@ export {
   VLSI_FLASHCARDS,
   VLSI_EXAM_QUESTIONS,
   VLSI_EXAM_ANALYTICS,
+  VLSI_ANALOG_VAULT,
 };
 
 export const VLSI_PARTS: CoursePartConfig[] = [
@@ -27,7 +29,7 @@ export const VLSI_PARTS: CoursePartConfig[] = [
     id: 'analog',
     label: 'PART II · ANALOG CMOS',
     titleZh: 'Part II · 模拟 CMOS 集成电路设计',
-    subtitle: 'Dr. Xicong Li / Behzad Razavi · Lectures 11–20 · 放大器、电流镜、差分对与运放',
+    subtitle: 'AES-256-GCM 加密专区 · 需输入访问密码解锁后浏览',
     accent: 'indigo',
   },
 ];
@@ -103,36 +105,7 @@ export const VLSI_LAB_META: LabMetaItem[] = [
     chapterId: 'd6-power-pic',
     tags: ['Dynamic Power', 'Leakage', 'Activity α', 'Ex 5.2'],
   },
-  {
-    id: 'analog-amplifier',
-    courseId: 'vlsi',
-    part: 'analog',
-    titleZh: '六大单级 MOS 放大器 & Cascode 实验室',
-    titleEn: 'CS, SF, CG & Cascode Explorer',
-    subtitle: '动态对比电阻/二极管/电流源/退化/源随/Cascode 的 Av、Rout 与摆幅裕度',
-    chapterId: 'a2-single-stage-amps',
-    tags: ['CS', 'Source Follower', 'Cascode', 'Headroom'],
-  },
-  {
-    id: 'diff-pair',
-    courseId: 'vlsi',
-    part: 'analog',
-    titleZh: '差分对电流转向动画 & 半电路法',
-    titleEn: 'Differential Pair Steering & Half-Circuit',
-    subtitle: '拖动 ΔVin 观察尾电流分配，切换 DM 虚地与 CM 2R_SS 实时算 CMRR',
-    chapterId: 'a3-mirrors-diffpair',
-    tags: ['Diff-Pair', 'Steering', 'Half-Circuit', 'CMRR'],
-  },
-  {
-    id: 'frequency-opamp',
-    courseId: 'vlsi',
-    part: 'analog',
-    titleZh: '密勒效应波特图 & 五大 Op-Amp 矩阵',
-    titleEn: 'Miller Bode Plot & Op-Amp Comparison',
-    subtitle: '拖动 C_GD 观察主极点左移与 RHP 零点，交互对比五种运放拓扑性能指标',
-    chapterId: 'a4-freq-opamp',
-    tags: ['Miller', 'Bode Plot', 'RHP Zero', 'Op-Amp'],
-  },
+  // Analog lab metadata is encrypted inside ./analogVault.enc.ts (AES-256-GCM)
 ];
 
 export function getVlsiChapterById(id: string) {

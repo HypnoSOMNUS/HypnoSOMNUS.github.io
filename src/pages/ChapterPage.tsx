@@ -11,18 +11,27 @@ import {
   FileCheck2,
   Clock,
   EyeOff,
+  Lock,
 } from 'lucide-react';
-import { getCourseBundle } from '../data/registry';
+import { useCourseBundle } from '../hooks/useCourseBundle';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula, RichText } from '../components/MathBlock';
 import { InteractiveCallout } from '../components/InteractiveCallout';
 import { RecallQuizBlock } from '../components/RecallQuizBlock';
 import { LabRenderer } from '../components/LabRenderer';
+import { AnalogLockCard } from '../components/AnalogLockGate';
 
 export const ChapterPage: React.FC = () => {
   const { courseId, chapterId } = useParams();
-  const bundle = getCourseBundle(courseId);
-  const { isChapterComplete, toggleChapterComplete, clozeMode, toggleClozeMode } = useStudy();
+  const bundle = useCourseBundle(courseId);
+  const {
+    isChapterComplete,
+    toggleChapterComplete,
+    clozeMode,
+    toggleClozeMode,
+    isAnalogUnlocked,
+    setUnlockModalOpen,
+  } = useStudy();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -33,6 +42,28 @@ export const ChapterPage: React.FC = () => {
   }
 
   const cid = bundle.meta.id;
+  const isLockedAnalogRoute =
+    cid === 'vlsi' && !isAnalogUnlocked && !!chapterId && /^a[1-4]-/i.test(chapterId);
+
+  if (isLockedAnalogRoute) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-14 space-y-4">
+        <AnalogLockCard
+          title="该模拟 CMOS 章节已加密锁定"
+          subtitle="输入 VLSI Analog 专区密码解密后，将立即打开您访问的章节讲义与交互仿真。"
+        />
+        <div className="text-center">
+          <Link
+            to="/vlsi"
+            className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--accent-primary)]"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> 返回 VLSI 课程总览
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   const chapter = chapterId ? bundle.chapters.find((c) => c.id === chapterId) : bundle.chapters[0];
   if (!chapter) {
     return <Navigate to={`/${cid}`} replace />;
@@ -54,27 +85,38 @@ export const ChapterPage: React.FC = () => {
               <div className="px-2.5 text-[10.5px] font-mono-tech font-bold tracking-wider text-[var(--text-muted)] uppercase mb-1.5">
                 {partCfg.label}
               </div>
-              {items.map((item) => {
-                const active = item.id === chapter.id;
-                const completed = isChapterComplete(item.id);
-                return (
-                  <Link
-                    key={item.id}
-                    to={`/${cid}/chapter/${item.id}`}
-                    className={`flex items-start gap-2 px-2.5 py-2 rounded-xl text-xs transition-all ${
-                      active
-                        ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-semibold'
-                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <span className="font-mono-tech text-[10.5px] mt-0.5 opacity-80 shrink-0">
-                      {item.number}
-                    </span>
-                    <span className="flex-1 leading-snug">{item.titleZh}</span>
-                    {completed && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />}
-                  </Link>
-                );
-              })}
+              {cid === 'vlsi' && partCfg.id === 'analog' && !isAnalogUnlocked ? (
+                <button
+                  type="button"
+                  onClick={() => setUnlockModalOpen(true)}
+                  className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-[var(--accent-indigo)]/45 bg-[var(--accent-indigo-soft)]/50 text-xs font-medium text-[var(--accent-indigo)] hover:bg-[var(--accent-indigo-soft)] transition-colors cursor-pointer text-left"
+                >
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  <span>输入密码解锁 Analog (A1–A4)</span>
+                </button>
+              ) : (
+                items.map((item) => {
+                  const active = item.id === chapter.id;
+                  const completed = isChapterComplete(item.id);
+                  return (
+                    <Link
+                      key={item.id}
+                      to={`/${cid}/chapter/${item.id}`}
+                      className={`flex items-start gap-2 px-2.5 py-2 rounded-xl text-xs transition-all ${
+                        active
+                          ? 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-semibold'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <span className="font-mono-tech text-[10.5px] mt-0.5 opacity-80 shrink-0">
+                        {item.number}
+                      </span>
+                      <span className="flex-1 leading-snug">{item.titleZh}</span>
+                      {completed && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />}
+                    </Link>
+                  );
+                })
+              )}
             </div>
           );
         })}

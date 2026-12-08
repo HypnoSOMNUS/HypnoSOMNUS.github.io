@@ -10,15 +10,17 @@ import {
   HelpCircle,
   AlertCircle,
   Shuffle,
+  Lock,
 } from 'lucide-react';
-import { getCourseBundle } from '../data/registry';
+import { useCourseBundle } from '../hooks/useCourseBundle';
 import { useStudy, CardMastery } from '../context/StudyContext';
 import { MathFormula, RichText } from '../components/MathBlock';
+import { AnalogLockCard } from '../components/AnalogLockGate';
 
 export const FlashcardsPage: React.FC = () => {
   const { courseId } = useParams();
-  const bundle = getCourseBundle(courseId);
-  const { flashcardMastery, rateFlashcard } = useStudy();
+  const bundle = useCourseBundle(courseId);
+  const { flashcardMastery, rateFlashcard, isAnalogUnlocked } = useStudy();
   const [filter, setFilter] = useState<string>('all');
   const [seed, setSeed] = useState(0);
   const [index, setIndex] = useState(0);
@@ -146,18 +148,22 @@ export const FlashcardsPage: React.FC = () => {
           >
             全部 ({cards.length})
           </button>
-          {bundle.parts.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => { setFilter(p.id); setIndex(0); setFlipped(false); }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
-                filter === p.id ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs' : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'}
-            </button>
-          ))}
+          {bundle.parts.map((p) => {
+            const lockedTab = bundle.meta.id === 'vlsi' && p.id === 'analog' && !isAnalogUnlocked;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => { setFilter(p.id); setIndex(0); setFlipped(false); }}
+                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+                  filter === p.id ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs' : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'}
+                {lockedTab && <Lock className="w-3 h-3 text-[var(--accent-indigo)]" />}
+              </button>
+            );
+          })}
           <button
             type="button"
             onClick={() => { setFilter('unmastered'); setIndex(0); setFlipped(false); }}
@@ -174,7 +180,12 @@ export const FlashcardsPage: React.FC = () => {
         </div>
       </div>
 
-      {card ? (
+      {bundle.meta.id === 'vlsi' && filter === 'analog' && !isAnalogUnlocked ? (
+        <AnalogLockCard
+          title="VLSI Analog 3D 记忆卡片已加密锁定"
+          subtitle="输入解锁密码即可在本地解密加载全部模拟 CMOS 概念与易错陷阱闪卡。"
+        />
+      ) : card ? (
         <div className="space-y-5">
           <div className="perspective-1200">
             <motion.div

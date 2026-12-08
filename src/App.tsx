@@ -3,6 +3,7 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { StudyProvider } from './context/StudyContext';
 import { Navbar } from './components/Navbar';
 import { CommandPalette } from './components/CommandPalette';
+import { AnalogUnlockModal } from './components/AnalogLockGate';
 import { HubPage } from './pages/HubPage';
 import { CourseOverviewPage } from './pages/CourseOverviewPage';
 import { ChapterPage } from './pages/ChapterPage';
@@ -18,6 +19,7 @@ export const App: React.FC = () => {
         <div className="min-h-screen flex flex-col">
           <Navbar />
           <CommandPalette />
+          <AnalogUnlockModal />
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<HubPage />} />

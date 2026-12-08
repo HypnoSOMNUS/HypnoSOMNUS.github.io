@@ -15,16 +15,18 @@ import {
   AlertTriangle,
   Repeat2,
   Calendar,
+  Lock,
 } from 'lucide-react';
-import { getCourseBundle } from '../data/registry';
+import { useCourseBundle } from '../hooks/useCourseBundle';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula, RichText } from '../components/MathBlock';
+import { AnalogLockCard } from '../components/AnalogLockGate';
 
 export const ExamSimulatorPage: React.FC = () => {
   const { courseId } = useParams();
-  const bundle = getCourseBundle(courseId);
+  const bundle = useCourseBundle(courseId);
   const [searchParams] = useSearchParams();
-  const { solvedQuestions, markQuestionSolved } = useStudy();
+  const { solvedQuestions, markQuestionSolved, isAnalogUnlocked, setUnlockModalOpen } = useStudy();
 
   const [part, setPart] = useState<string>('all');
   const [yearFilter, setYearFilter] = useState<string>('all');
@@ -134,16 +136,18 @@ export const ExamSimulatorPage: React.FC = () => {
               </button>
               {bundle.parts.map((p) => {
                 const cnt = questions.filter((q) => q.part === p.id).length;
+                const lockedTab = cid === 'vlsi' && p.id === 'analog' && !isAnalogUnlocked;
                 return (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => setPart(p.id)}
-                    className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer ${
+                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-medium cursor-pointer ${
                       part === p.id ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs' : 'text-[var(--text-secondary)]'
                     }`}
                   >
-                    {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'} ({cnt})
+                    {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'}
+                    {lockedTab ? <Lock className="w-3 h-3 text-[var(--accent-indigo)]" /> : ` (${cnt})`}
                   </button>
                 );
               })}
@@ -329,6 +333,22 @@ export const ExamSimulatorPage: React.FC = () => {
                       </tbody>
                     </table>
                   </div>
+
+                  {cid === 'vlsi' && !isAnalogUnlocked && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-[var(--accent-indigo-soft)]/50 border border-[var(--accent-indigo)]/30 text-xs text-[var(--text-secondary)]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5 text-[var(--accent-indigo)] shrink-0" />
+                        <span>Analog（Q3–Q4，50 分）历年高频考点行与完整真题解析已 AES-256-GCM 加密隐藏。</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setUnlockModalOpen(true)}
+                        className="px-3 py-1 rounded-lg bg-[var(--accent-indigo)] text-white font-semibold cursor-pointer hover:opacity-90"
+                      >
+                        输入密码解锁 Analog
+                      </button>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -338,7 +358,14 @@ export const ExamSimulatorPage: React.FC = () => {
 
       {/* Question Cards List */}
       <div id="exam-question-list" className="space-y-5 scroll-mt-20">
-        {filtered.length === 0 ? (
+        {cid === 'vlsi' &&
+        !isAnalogUnlocked &&
+        (part === 'analog' || (!!targetId && !questions.some((q) => q.id === targetId))) ? (
+          <AnalogLockCard
+            title="VLSI Analog 历年真题与逐步精讲已加密锁定"
+            subtitle="包含 2018–2025 全部 Q3–Q4 模拟真题及讲义经典大题。输入密码解锁后将在本地实时解密展开。"
+          />
+        ) : filtered.length === 0 ? (
           <div className="studio-card rounded-3xl p-8 text-center space-y-3">
             <p className="text-sm text-[var(--text-secondary)] m-0">
               当前筛选条件下暂无题目（年份：{yearFilter} · 板块：{part}）。

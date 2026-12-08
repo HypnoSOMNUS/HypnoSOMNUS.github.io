@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
-import { Eye, EyeOff, Sigma, Star, Search } from 'lucide-react';
-import { getCourseBundle } from '../data/registry';
+import { Eye, EyeOff, Sigma, Star, Search, Lock } from 'lucide-react';
+import { useCourseBundle } from '../hooks/useCourseBundle';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula, RichText } from '../components/MathBlock';
+import { AnalogLockCard } from '../components/AnalogLockGate';
 
 export const FormulaSheetPage: React.FC = () => {
   const { courseId } = useParams();
-  const bundle = getCourseBundle(courseId);
-  const { clozeMode, toggleClozeMode } = useStudy();
+  const bundle = useCourseBundle(courseId);
+  const { clozeMode, toggleClozeMode, isAnalogUnlocked } = useStudy();
   const [part, setPart] = useState<string>('all');
   const [query, setQuery] = useState('');
 
@@ -74,20 +75,24 @@ export const FormulaSheetPage: React.FC = () => {
           >
             全部 ({bundle.formulas.length})
           </button>
-          {bundle.parts.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPart(p.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
-                part === p.id
-                  ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
-                  : 'text-[var(--text-secondary)]'
-              }`}
-            >
-              {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'}
-            </button>
-          ))}
+          {bundle.parts.map((p) => {
+            const lockedTab = bundle.meta.id === 'vlsi' && p.id === 'analog' && !isAnalogUnlocked;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPart(p.id)}
+                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+                  part === p.id
+                    ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'}
+                {lockedTab && <Lock className="w-3 h-3 text-[var(--accent-indigo)]" />}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] w-full sm:w-72">
@@ -101,6 +106,12 @@ export const FormulaSheetPage: React.FC = () => {
         </div>
       </div>
 
+      {bundle.meta.id === 'vlsi' && part === 'analog' && !isAnalogUnlocked ? (
+        <AnalogLockCard
+          title="VLSI Analog 核心公式墙已加密锁定"
+          subtitle="包含全部模拟 CMOS 必背公式与考前口诀。输入解锁密码后将在本地实时解密显示。"
+        />
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map((f) => (
           <div
@@ -147,6 +158,7 @@ export const FormulaSheetPage: React.FC = () => {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 };

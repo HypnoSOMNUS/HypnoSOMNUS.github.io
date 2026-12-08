@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { AnalogVaultPayload, decryptAnalogVault } from '../utils/analogCrypto';
 
 export type ThemeMode = 'light' | 'dark';
 export type CardMastery = 'unseen' | 'again' | 'good' | 'mastered';
@@ -24,9 +25,17 @@ interface StudyContextValue {
   solvedQuestions: string[];
   markQuestionSolved: (questionId: string) => void;
   resetProgress: () => void;
+  // AES-256-GCM Encrypted VLSI Analog Vault
+  analogVault: AnalogVaultPayload | null;
+  isAnalogUnlocked: boolean;
+  unlockAnalog: (password: string, remember?: boolean) => Promise<boolean>;
+  lockAnalog: () => void;
+  unlockModalOpen: boolean;
+  setUnlockModalOpen: (open: boolean) => void;
 }
 
 const STORAGE_KEY = 'somnus-study-state-v1';
+const ANALOG_KEY_STORAGE = 'somnus-vlsi-analog-pass-v1';
 
 const defaultState: StudyState = {
   completedChapters: [],
@@ -46,6 +55,8 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [clozeMode, setClozeMode] = useState<boolean>(false);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
+  const [analogVault, setAnalogVault] = useState<AnalogVaultPayload | null>(null);
+  const [unlockModalOpen, setUnlockModalOpen] = useState<boolean>(false);
 
   const [state, setState] = useState<StudyState>(() => {
     if (typeof window === 'undefined') return defaultState;
@@ -67,6 +78,27 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     return defaultState;
   });
+
+  // Auto-decrypt if user previously unlocked in this session or opted to remember on device
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const savedPass =
+      sessionStorage.getItem(ANALOG_KEY_STORAGE) || localStorage.getItem(ANALOG_KEY_STORAGE);
+    if (!savedPass) return;
+
+    let cancelled = false;
+    decryptAnalogVault(savedPass)
+      .then((payload) => {
+        if (!cancelled) setAnalogVault(payload);
+      })
+      .catch(() => {
+        sessionStorage.removeItem(ANALOG_KEY_STORAGE);
+        localStorage.removeItem(ANALOG_KEY_STORAGE);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -94,6 +126,7 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setSearchOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setSearchOpen(false);
+        setUnlockModalOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -149,6 +182,37 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setState(defaultState);
   }, []);
 
+  const unlockAnalog = useCallback(async (password: string, remember = false): Promise<boolean> => {
+    try {
+      const payload = await decryptAnalogVault(password);
+      setAnalogVault(payload);
+      try {
+        const clean = password.trim();
+        sessionStorage.setItem(ANALOG_KEY_STORAGE, clean);
+        if (remember) {
+          localStorage.setItem(ANALOG_KEY_STORAGE, clean);
+        } else {
+          localStorage.removeItem(ANALOG_KEY_STORAGE);
+        }
+      } catch {
+        // ignore storage restrictions
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const lockAnalog = useCallback(() => {
+    setAnalogVault(null);
+    try {
+      sessionStorage.removeItem(ANALOG_KEY_STORAGE);
+      localStorage.removeItem(ANALOG_KEY_STORAGE);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   return (
     <StudyContext.Provider
       value={{
@@ -166,6 +230,12 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         solvedQuestions: state.solvedQuestions,
         markQuestionSolved,
         resetProgress,
+        analogVault,
+        isAnalogUnlocked: analogVault !== null,
+        unlockAnalog,
+        lockAnalog,
+        unlockModalOpen,
+        setUnlockModalOpen,
       }}
     >
       {children}

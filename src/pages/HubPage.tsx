@@ -15,25 +15,26 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { COURSES } from '../data/courses';
-import { ACTIVE_COURSE_BUNDLES, getCourseBundle } from '../data/registry';
+import { useActiveCourseBundles } from '../hooks/useCourseBundle';
 import { useStudy } from '../context/StudyContext';
 
 export const HubPage: React.FC = () => {
-  const { completedChapters, flashcardMastery, solvedQuestions } = useStudy();
+  const { completedChapters, flashcardMastery, solvedQuestions, isAnalogUnlocked } = useStudy();
+  const activeBundles = useActiveCourseBundles();
 
-  const totalChapters = ACTIVE_COURSE_BUNDLES.reduce((a, b) => a + b.chapters.length, 0);
-  const doneChapters = ACTIVE_COURSE_BUNDLES.reduce(
+  const totalChapters = activeBundles.reduce((a, b) => a + b.chapters.length, 0);
+  const doneChapters = activeBundles.reduce(
     (a, b) => a + b.chapters.filter((c) => completedChapters.includes(c.id)).length,
     0,
   );
-  const totalLabs = ACTIVE_COURSE_BUNDLES.reduce((a, b) => a + b.labs.length, 0);
-  const totalCards = ACTIVE_COURSE_BUNDLES.reduce((a, b) => a + b.flashcards.length, 0);
-  const masteredCards = ACTIVE_COURSE_BUNDLES.reduce(
+  const totalLabs = activeBundles.reduce((a, b) => a + b.labs.length, 0);
+  const totalCards = activeBundles.reduce((a, b) => a + b.flashcards.length, 0);
+  const masteredCards = activeBundles.reduce(
     (a, b) => a + b.flashcards.filter((c) => flashcardMastery[c.id] === 'mastered').length,
     0,
   );
-  const totalExams = ACTIVE_COURSE_BUNDLES.reduce((a, b) => a + b.examQuestions.length, 0);
-  const doneExams = ACTIVE_COURSE_BUNDLES.reduce(
+  const totalExams = activeBundles.reduce((a, b) => a + b.examQuestions.length, 0);
+  const doneExams = activeBundles.reduce(
     (a, b) => a + b.examQuestions.filter((q) => solvedQuestions.includes(q.id)).length,
     0,
   );
@@ -118,10 +119,10 @@ export const HubPage: React.FC = () => {
         {/* Live aggregated study progress strip */}
         <div className="relative mt-8 pt-6 border-t border-[var(--border-subtle)] grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: '已复习章节', val: `${doneChapters} / ${totalChapters}`, sub: 'VLSI 10 章 + DIP 8 章', icon: BookOpen, color: 'text-[var(--accent-primary)]' },
-            { label: '交互仿真实验', val: `${totalLabs} Labs`, sub: 'VLSI 10 + DIP 8 实时动画', icon: FlaskConical, color: 'text-[var(--accent-copper)]' },
+            { label: '已复习章节', val: `${doneChapters} / ${totalChapters}`, sub: isAnalogUnlocked ? 'VLSI 10 章 + DIP 8 章' : 'VLSI Digital 6 章 + DIP 8 章 (Analog 🔒)', icon: BookOpen, color: 'text-[var(--accent-primary)]' },
+            { label: '交互仿真实验', val: `${totalLabs} Labs`, sub: isAnalogUnlocked ? 'VLSI 10 + DIP 8 实时动画' : 'VLSI Digital 7 + DIP 8 (Analog 🔒)', icon: FlaskConical, color: 'text-[var(--accent-copper)]' },
             { label: '记忆卡已掌握', val: `${masteredCards} / ${totalCards}`, sub: '支持 3D 翻卡与快捷键', icon: Layers, color: 'text-[var(--accent-indigo)]' },
-            { label: '真题/作业演练', val: `${doneExams} / ${totalExams}`, sub: '覆盖 Review + 课后作业全解', icon: FileCheck2, color: 'text-emerald-600 dark:text-emerald-400' },
+            { label: '真题/作业演练', val: `${doneExams} / ${totalExams}`, sub: '覆盖 5 年真题 + 作业精讲', icon: FileCheck2, color: 'text-emerald-600 dark:text-emerald-400' },
           ].map((stat) => {
             const Icon = stat.icon;
             return (
@@ -157,7 +158,7 @@ export const HubPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {COURSES.map((course, idx) => {
             const active = course.status === 'active';
-            const bundle = getCourseBundle(course.id);
+            const bundle = activeBundles.find((b) => b.meta.id === course.id);
             const chDone = bundle
               ? bundle.chapters.filter((c) => completedChapters.includes(c.id)).length
               : 0;

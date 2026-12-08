@@ -13,12 +13,23 @@ import {
   Layers,
   FileCheck2,
   BookOpen,
+  Lock,
+  LockOpen,
 } from 'lucide-react';
 import { useStudy } from '../context/StudyContext';
 import { ACTIVE_COURSE_BUNDLES } from '../data/registry';
 
 export const Navbar: React.FC = () => {
-  const { theme, toggleTheme, clozeMode, toggleClozeMode, setSearchOpen } = useStudy();
+  const {
+    theme,
+    toggleTheme,
+    clozeMode,
+    toggleClozeMode,
+    setSearchOpen,
+    isAnalogUnlocked,
+    lockAnalog,
+    setUnlockModalOpen,
+  } = useStudy();
   const location = useLocation();
 
   const seg = location.pathname.split('/').filter(Boolean)[0]?.toLowerCase();
@@ -125,6 +136,22 @@ export const Navbar: React.FC = () => {
               Ctrl K
             </kbd>
           </button>
+
+          {cid === 'vlsi' && (
+            <button
+              type="button"
+              onClick={() => (isAnalogUnlocked ? lockAnalog() : setUnlockModalOpen(true))}
+              title={isAnalogUnlocked ? 'Analog 已解锁，点击立即重新上锁并清除内存' : '点击输入密码解锁 VLSI Analog 专区'}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                isAnalogUnlocked
+                  ? 'border-emerald-500/45 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20'
+                  : 'border-[var(--accent-indigo)]/45 bg-[var(--accent-indigo-soft)] text-[var(--accent-indigo)] hover:opacity-90'
+              }`}
+            >
+              {isAnalogUnlocked ? <LockOpen className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+              <span className="hidden xl:inline">{isAnalogUnlocked ? 'Analog 已解锁 · 上锁' : 'Analog 已锁定'}</span>
+            </button>
+          )}
 
           {cid && (
             <button

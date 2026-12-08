@@ -11,15 +11,17 @@ import {
   Clock,
   Cpu,
   Radio,
+  Lock,
 } from 'lucide-react';
-import { getCourseBundle } from '../data/registry';
+import { useCourseBundle } from '../hooks/useCourseBundle';
 import { useStudy } from '../context/StudyContext';
 import { RichText } from '../components/MathBlock';
+import { AnalogLockCard } from '../components/AnalogLockGate';
 
 export const CourseOverviewPage: React.FC = () => {
   const { courseId } = useParams();
-  const bundle = getCourseBundle(courseId);
-  const { isChapterComplete, solvedQuestions, flashcardMastery } = useStudy();
+  const bundle = useCourseBundle(courseId);
+  const { isChapterComplete, solvedQuestions, flashcardMastery, isAnalogUnlocked } = useStudy();
 
   if (!bundle) {
     return <Navigate to="/" replace />;
@@ -160,10 +162,19 @@ export const CourseOverviewPage: React.FC = () => {
                 </div>
               </div>
               <span className="text-xs font-mono-tech text-[var(--text-muted)]">
-                已完成 {partChapters.filter((c) => isChapterComplete(c.id)).length} / {partChapters.length}
+                {cid === 'vlsi' && partCfg.id === 'analog' && !isAnalogUnlocked ? (
+                  <span className="inline-flex items-center gap-1 text-[var(--accent-indigo)] font-semibold">
+                    <Lock className="w-3.5 h-3.5" /> AES-256-GCM 已锁定
+                  </span>
+                ) : (
+                  `已完成 ${partChapters.filter((c) => isChapterComplete(c.id)).length} / ${partChapters.length}`
+                )}
               </span>
             </div>
 
+            {cid === 'vlsi' && partCfg.id === 'analog' && !isAnalogUnlocked ? (
+              <AnalogLockCard />
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {partChapters.map((ch, idx) => {
                 const done = isChapterComplete(ch.id);
@@ -227,6 +238,7 @@ export const CourseOverviewPage: React.FC = () => {
                 );
               })}
             </div>
+            )}
           </section>
         );
       })}

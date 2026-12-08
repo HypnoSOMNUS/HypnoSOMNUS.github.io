@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useSearchParams, Navigate } from 'react-router-dom';
-import { FlaskConical, BookOpen } from 'lucide-react';
-import { getCourseBundle } from '../data/registry';
+import { FlaskConical, BookOpen, Lock } from 'lucide-react';
+import { useCourseBundle } from '../hooks/useCourseBundle';
+import { useStudy } from '../context/StudyContext';
 import { AnyLabId } from '../types/course';
 import { LabRenderer } from '../components/LabRenderer';
+import { AnalogLockCard } from '../components/AnalogLockGate';
+
+const ANALOG_LAB_IDS = new Set(['analog-amplifier', 'diff-pair', 'frequency-opamp']);
 
 export const LabsGalleryPage: React.FC = () => {
   const { courseId } = useParams();
-  const bundle = getCourseBundle(courseId);
+  const bundle = useCourseBundle(courseId);
+  const { isAnalogUnlocked } = useStudy();
   const [searchParams, setSearchParams] = useSearchParams();
   const [partFilter, setPartFilter] = useState<string>('all');
 
@@ -18,23 +23,30 @@ export const LabsGalleryPage: React.FC = () => {
   );
 
   useEffect(() => {
-    setPartFilter('all');
     if (bundle) {
       if (paramLab && bundle.labs.some((l) => l.id === paramLab)) {
         setSelectedLab(paramLab);
-      } else {
+      } else if (!selectedLab || !bundle.labs.some((l) => l.id === selectedLab)) {
         setSelectedLab(bundle.labs[0]?.id);
       }
     }
-  }, [courseId, paramLab, bundle]);
+  }, [courseId, paramLab, bundle, selectedLab]);
+
+  useEffect(() => {
+    setPartFilter('all');
+  }, [courseId]);
 
   if (!bundle || !selectedLab) {
     return <Navigate to="/" replace />;
   }
 
   const cid = bundle.meta.id;
+  const isAnalogLockedView =
+    cid === 'vlsi' &&
+    !isAnalogUnlocked &&
+    (partFilter === 'analog' || (!!paramLab && ANALOG_LAB_IDS.has(paramLab)));
   const filtered = bundle.labs.filter((l) => (partFilter === 'all' ? true : l.part === partFilter));
-  const currentMeta = bundle.labs.find((l) => l.id === selectedLab) || bundle.labs[0];
+  const currentMeta = filtered.find((l) => l.id === selectedLab) || filtered[0] || bundle.labs[0];
 
   const handleSelect = (id: AnyLabId) => {
     setSelectedLab(id);
@@ -68,24 +80,32 @@ export const LabsGalleryPage: React.FC = () => {
           </button>
           {bundle.parts.map((p) => {
             const cnt = bundle.labs.filter((l) => l.part === p.id).length;
+            const lockedTab = cid === 'vlsi' && p.id === 'analog' && !isAnalogUnlocked;
             return (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => setPartFilter(p.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
                   partFilter === p.id
                     ? 'bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs'
                     : 'text-[var(--text-secondary)]'
                 }`}
               >
-                {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'} ({cnt})
+                {p.id === 'digital' ? 'Digital' : p.id === 'analog' ? 'Analog' : p.id === 'part1' ? 'Part I' : 'Part II'}
+                {lockedTab ? <Lock className="w-3 h-3 text-[var(--accent-indigo)]" /> : ` (${cnt})`}
               </button>
             );
           })}
         </div>
       </div>
 
+      {isAnalogLockedView ? (
+        <AnalogLockCard
+          title="VLSI Analog 交互仿真实验室（3 个）已加密锁定"
+          subtitle="包含六大单级放大器/Cascode 实验室、差分对转向与半电路法、密勒波特图与 Op-Amp 矩阵。输入密码即可立即解密加载。"
+        />
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Lab Selector List */}
         <div className="lg:col-span-4 space-y-2">
@@ -148,6 +168,7 @@ export const LabsGalleryPage: React.FC = () => {
           <LabRenderer labId={currentMeta.id} caption={currentMeta.subtitle} />
         </div>
       </div>
+      )}
     </div>
   );
 };

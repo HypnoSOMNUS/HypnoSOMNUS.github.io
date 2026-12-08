@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, BookOpen, Sigma, FlaskConical, FileCheck2, Layers, X, ArrowRight } from 'lucide-react';
 import { useStudy } from '../context/StudyContext';
-import { ACTIVE_COURSE_BUNDLES } from '../data/registry';
+import { useActiveCourseBundles } from '../hooks/useCourseBundle';
 
 interface SearchEntry {
   id: string;
@@ -24,7 +24,8 @@ const KIND_META = {
 };
 
 export const CommandPalette: React.FC = () => {
-  const { searchOpen, setSearchOpen } = useStudy();
+  const { searchOpen, setSearchOpen, isAnalogUnlocked } = useStudy();
+  const activeBundles = useActiveCourseBundles();
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -38,7 +39,7 @@ export const CommandPalette: React.FC = () => {
 
   const entries = useMemo<SearchEntry[]>(() => {
     const list: SearchEntry[] = [];
-    ACTIVE_COURSE_BUNDLES.forEach((bundle) => {
+    activeBundles.forEach((bundle) => {
       const cid = bundle.meta.id;
       bundle.chapters.forEach((ch) => {
         list.push({
@@ -97,7 +98,7 @@ export const CommandPalette: React.FC = () => {
       });
     });
     return list;
-  }, []);
+  }, [activeBundles]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -196,7 +197,7 @@ export const CommandPalette: React.FC = () => {
 
             <div className="px-4 py-2 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono-tech">
               <span>ESC 关闭 · 支持 VLSI + DIP 跨课程混搜</span>
-              <span>18 Interactive Labs Ready</span>
+              <span>{isAnalogUnlocked ? 'All Labs Unlocked' : 'VLSI Analog Encrypted 🔒'}</span>
             </div>
           </motion.div>
         </motion.div>
