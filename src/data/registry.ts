@@ -7,6 +7,7 @@ import {
   VLSI_FORMULAS,
   VLSI_FLASHCARDS,
   VLSI_EXAM_QUESTIONS,
+  VLSI_EXAM_ANALYTICS,
 } from './vlsi';
 import {
   DIP_PARTS,
@@ -26,6 +27,7 @@ export const COURSE_BUNDLES: Record<string, CourseBundle> = {
     formulas: VLSI_FORMULAS,
     flashcards: VLSI_FLASHCARDS,
     examQuestions: VLSI_EXAM_QUESTIONS,
+    examAnalytics: VLSI_EXAM_ANALYTICS,
   },
   dip: {
     meta: getCourseById('dip')!,

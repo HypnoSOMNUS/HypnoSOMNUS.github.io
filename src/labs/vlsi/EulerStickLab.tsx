@@ -149,6 +149,80 @@ const PRESETS: StickPreset[] = [
       'Step 5 · 逐管核验即可确认所有 14 颗管子拓扑与原式完全等价（若需原码 G，末端补一级反相器）。',
     ],
   },
+  {
+    id: 'exam-2025-q2',
+    name: '2025 Q2: ¬(A(B+C)+DE)',
+    formula: 'Y = ¬(A·(B + C) + D·E)',
+    punExpr: 'PUN (PMOS): [pA ∥ (pB − pC)] − (pD ∥ pE)',
+    pdnExpr: 'PDN (NMOS): [nA − (nB ∥ nC)] ∥ (nD − nE)',
+    eulerOrder: ['B', 'C', 'A', 'D', 'E'],
+    tracksW: 6,
+    tracksH: 6,
+    areaNote: '6 × 6 tracks = 2304 λ²（零断开）',
+    // PUN: [0:X]-(pB)-[1:p1]-(pC)-[2:VDD]-(pA)-[3:X]-(pD)-[4:OUT]-(pE)-[5:X]
+    pNets: [
+      { x: 0, label: 'X' },
+      { x: 1, label: 'p1' },
+      { x: 2, label: 'VDD', to: 'VDD' },
+      { x: 3, label: 'X' },
+      { x: 4, label: 'OUT', to: 'OUT' },
+      { x: 5, label: 'X' },
+    ],
+    // PDN: [0:m]-(nB)-[1:OUT]-(nC)-[2:m]-(nA)-[3:GND]-(nD)-[4:k]-(nE)-[5:OUT]
+    nNets: [
+      { x: 0, label: 'm' },
+      { x: 1, label: 'OUT', to: 'OUT' },
+      { x: 2, label: 'm' },
+      { x: 3, label: 'GND', to: 'GND' },
+      { x: 4, label: 'k' },
+      { x: 5, label: 'OUT', to: 'OUT' },
+    ],
+    pBridges: [{ nodes: [0, 3, 5], lane: 1, label: 'X' }],
+    nBridges: [{ nodes: [0, 2], lane: 0, label: 'm' }],
+    stepsDesc: [
+      'Step 1 · 2025-12 真题 Q2 压轴 5 输入门：PDN = [nA−(nB∥nC)]∥(nD−nE)，PUN = [pA∥(pB−pC)]−(pD∥pE)。公共零断开欧拉路径：B → C → A → D → E！',
+      'Step 2 · 垂直铺设 B, C, A, D, E 五根红色多晶硅栅极列。',
+      'Step 3 · 上下各一条连续扩散条，10 颗晶体管零扩散断开。',
+      'Step 4 · PUN 在 2 接 VDD、4 接 OUT，一条金属桥连 0–3–5(节点 X)；PDN 在 3 接 GND、1 和 5 接 OUT，一条无交叉金属桥连 0–2(节点 m)，4(k) 自然串联 nD−nE！',
+      'Step 5 · 面积估算：6 × 6 tracks × (8λ)² = 2304 λ²；Sizing 为 PDN 全 2，PUN (pB=pC=pD=pE=6, pA=3 或 4)。',
+    ],
+  },
+  {
+    id: 'exam-2024-q2',
+    name: '2023/2024 Q2: AOI31 ¬(ABC+D)',
+    formula: 'Z = ¬(A·B·C + D)  [2024 Q2: ¬(W·Y·Z + X)]',
+    punExpr: 'PUN (PMOS): (pA ∥ pB ∥ pC) − pD',
+    pdnExpr: 'PDN (NMOS): (nA − nB − nC) ∥ nD',
+    eulerOrder: ['A', 'B', 'C', 'D'],
+    tracksW: 5,
+    tracksH: 6,
+    areaNote: '5 × 6 tracks = 1920 λ²（0 交叉）',
+    // PUN: [0:VDD]-(pA)-[1:M]-(pB)-[2:VDD]-(pC)-[3:M]-(pD)-[4:OUT]
+    pNets: [
+      { x: 0, label: 'VDD', to: 'VDD' },
+      { x: 1, label: 'M' },
+      { x: 2, label: 'VDD', to: 'VDD' },
+      { x: 3, label: 'M' },
+      { x: 4, label: 'OUT', to: 'OUT' },
+    ],
+    // PDN: [0:OUT]-(nA)-[1:n1]-(nB)-[2:n2]-(nC)-[3:GND]-(nD)-[4:OUT]
+    nNets: [
+      { x: 0, label: 'OUT', to: 'OUT' },
+      { x: 1, label: 'n1' },
+      { x: 2, label: 'n2' },
+      { x: 3, label: 'GND', to: 'GND' },
+      { x: 4, label: 'OUT', to: 'OUT' },
+    ],
+    pBridges: [{ nodes: [1, 3], lane: 0, label: 'M' }],
+    nBridges: [],
+    stepsDesc: [
+      'Step 1 · 2023 Q2 (¬(ABC+D)) 与 2024 Q2 (化简后 ¬(WYZ+X)) 同构 AOI31：PUN = (pA∥pB∥pC)−pD，PDN = (nA−nB−nC)∥nD。欧拉路径 A → B → C → D！',
+      'Step 2 · 垂直铺设 A, B, C, D 四根多晶硅栅极列。',
+      'Step 3 · 上下各一条连续扩散条，8 颗晶体管零扩散断开。',
+      'Step 4 · PDN 零金属桥（0、4 接 OUT，3 接 GND，1/2 自然串联）；PUN 在 0、2 接 VDD、4 接 OUT，仅 1 条无交叉金属桥连 1–3(节点 M)！',
+      'Step 5 · 面积 5 × 6 tracks = 1920 λ²；Sizing 为 PDN (D=1, A=B=C=3)，PUN 全为 4！',
+    ],
+  },
 ];
 
 export const EulerStickLab: React.FC = () => {
@@ -393,6 +467,8 @@ export const EulerStickLab: React.FC = () => {
               {preset.pNets.map((net, i) => {
                 const nx = nodeXs[net.x];
                 if (nx === undefined) return null;
+                const hasUpBridge = preset.pBridges.some((br) => br.lane === 1 && br.nodes.includes(net.x));
+                const labelBelow = net.to === 'VDD' || hasUpBridge;
                 return (
                   <g key={`p-${i}`}>
                     {net.to === 'VDD' && <line x1={nx} y1={yVdd} x2={nx} y2={yPdiff} stroke="#3b82f6" strokeWidth="2.4" />}
@@ -400,7 +476,7 @@ export const EulerStickLab: React.FC = () => {
                     {net.to && <rect x={nx - 4} y={yPdiff - 4} width="8" height="8" fill="#0f172a" stroke="#fff" strokeWidth="1.2" />}
                     <text
                       x={nx}
-                      y={net.to === 'VDD' ? yPdiff + 16 : yPdiff - 10}
+                      y={labelBelow ? yPdiff + 16 : yPdiff - 10}
                       textAnchor="middle"
                       fill="var(--text-muted)"
                       fontSize="8.5"
@@ -417,6 +493,8 @@ export const EulerStickLab: React.FC = () => {
               {preset.nNets.map((net, i) => {
                 const nx = nodeXs[net.x];
                 if (nx === undefined) return null;
+                const hasDownBridge = preset.nBridges.some((br) => br.lane === 0 && br.nodes.includes(net.x));
+                const labelAbove = net.to === 'GND' || hasDownBridge;
                 return (
                   <g key={`n-${i}`}>
                     {net.to === 'GND' && <line x1={nx} y1={yNdiff} x2={nx} y2={yGnd} stroke="#3b82f6" strokeWidth="2.4" />}
@@ -424,7 +502,7 @@ export const EulerStickLab: React.FC = () => {
                     {net.to && <rect x={nx - 4} y={yNdiff - 4} width="8" height="8" fill="#0f172a" stroke="#fff" strokeWidth="1.2" />}
                     <text
                       x={nx}
-                      y={net.to === 'GND' ? yNdiff - 10 : yNdiff + 17}
+                      y={labelAbove ? yNdiff - 10 : yNdiff + 17}
                       textAnchor="middle"
                       fill="var(--text-muted)"
                       fontSize="8.5"
@@ -439,7 +517,7 @@ export const EulerStickLab: React.FC = () => {
 
               {/* PUN Metal Bridges (with explicit contact squares on EVERY connected node!) */}
               {preset.pBridges.map((br, idx) => {
-                const yLane = br.lane === 0 ? yPdiff + 20 : yPdiff - 28;
+                const yLane = br.lane === 0 ? yPdiff + 26 : yPdiff - 28;
                 const xs = br.nodes.map((k) => nodeXs[k]);
                 const xMin = Math.min(...xs);
                 const xMax = Math.max(...xs);
@@ -458,7 +536,7 @@ export const EulerStickLab: React.FC = () => {
 
               {/* PDN Metal Bridges (with explicit contact squares on EVERY connected node!) */}
               {preset.nBridges.map((br, idx) => {
-                const yLane = br.lane === 0 ? yNdiff + 24 : yNdiff - 22;
+                const yLane = br.lane === 0 ? yNdiff + 28 : yNdiff - 22;
                 const xs = br.nodes.map((k) => nodeXs[k]);
                 const xMin = Math.min(...xs);
                 const xMax = Math.max(...xs);

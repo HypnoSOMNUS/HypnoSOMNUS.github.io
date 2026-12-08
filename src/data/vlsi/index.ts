@@ -3,10 +3,17 @@ import { DIGITAL_VLSI_CHAPTERS } from './digitalChapters';
 import { ANALOG_VLSI_CHAPTERS } from './analogChapters';
 import { VLSI_FORMULAS } from './formulas';
 import { VLSI_FLASHCARDS } from './flashcards';
-import { VLSI_EXAM_QUESTIONS } from './examBank';
+import { VLSI_EXAM_ANALYTICS, VLSI_EXAM_QUESTIONS } from './examBank';
 
 export const VLSI_CHAPTERS = [...DIGITAL_VLSI_CHAPTERS, ...ANALOG_VLSI_CHAPTERS];
-export { DIGITAL_VLSI_CHAPTERS, ANALOG_VLSI_CHAPTERS, VLSI_FORMULAS, VLSI_FLASHCARDS, VLSI_EXAM_QUESTIONS };
+export {
+  DIGITAL_VLSI_CHAPTERS,
+  ANALOG_VLSI_CHAPTERS,
+  VLSI_FORMULAS,
+  VLSI_FLASHCARDS,
+  VLSI_EXAM_QUESTIONS,
+  VLSI_EXAM_ANALYTICS,
+};
 
 export const VLSI_PARTS: CoursePartConfig[] = [
   {
@@ -52,9 +59,9 @@ export const VLSI_LAB_META: LabMetaItem[] = [
     part: 'digital',
     titleZh: '欧拉路径与 Stick Diagram 构造器',
     titleEn: 'Animated Euler Path → Stick Diagram',
-    subtitle: '分步演示 Review p14、OAI22 与 CLA 进位门的零断开棒图和 λ² 面积估算',
+    subtitle: '分步演示 Review p14、OAI22、CLA 及 2023/2024/2025 期末真题 Q2 零断开棒图和 λ² 面积估算',
     chapterId: 'd2-stick-sizing',
-    tags: ['Euler Path', 'Stick Diagram', 'Area λ²', 'Q2-2'],
+    tags: ['Euler Path', 'Stick Diagram', 'Area λ²', '2025 Q2'],
   },
   {
     id: 'mosfet-physics',

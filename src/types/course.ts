@@ -152,6 +152,9 @@ export interface ExamQuestion {
   id: string;
   courseId: string;
   source: string;
+  year?: string;
+  marks?: number;
+  alsoAppeared?: string[];
   part: string;
   topic: string;
   priority: 'A' | 'B';
@@ -167,6 +170,24 @@ export interface ExamQuestion {
   relatedLabId?: AnyLabId;
 }
 
+export interface ExamTopicFrequency {
+  id: string;
+  part: string;
+  topic: string;
+  years: string[];
+  avgMarks: string;
+  priority: 'A' | 'B';
+  keyPattern: string;
+  relatedChapterId: string;
+}
+
+export interface ExamAnalyticsData {
+  yearsCovered: string[];
+  formatSummary: string;
+  attachmentNote: string;
+  topics: ExamTopicFrequency[];
+}
+
 export interface CourseBundle {
   meta: CourseMeta;
   parts: CoursePartConfig[];
@@ -175,4 +196,5 @@ export interface CourseBundle {
   formulas: FormulaCard[];
   flashcards: FlashcardItem[];
   examQuestions: ExamQuestion[];
+  examAnalytics?: ExamAnalyticsData;
 }

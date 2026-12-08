@@ -45,6 +45,11 @@ export const ANALOG_VLSI_CHAPTERS: ChapterData[] = [
             title: 'PMOS 的小信号模型方向怎么画？',
             body: '记住 Razavi 的极简口诀：**PMOS 与 NMOS 的小信号等效电路拓扑完全一模一样！** 无需翻转任何电流源方向或改变符号——因为交流小信号叠加后，栅压升高 $v_g > 0$ 使 PMOS 的 $V_{SG}$ 减小、向下的漏电流减小（等价于向上的小信号电流或从漏流向源的 $g_m v_{gs}$），与 NMOS 数学形式完全一致！',
           },
+          {
+            variant: 'exam',
+            title: '近 3 年真题高频：互补推挽小信号互推、CLM 与端口阻抗（2023 Q3b / 2024 Q3a & Q4a-b）',
+            body: '① **互补推挽 CMOS 反相器共源级**：NMOS $M_1$（源接地）与 PMOS $M_2$（源接 $V_{DD}$）共栅接 $V_{in}$、共漏接 $V_{out}$，交流下两管完全并联，总跨导叠加得 $A_v = -(g_{m1}+g_{m2})(r_{O1}\\parallel r_{O2})$（2023 Q3b 考顺推、2024 Q3a 考逆推！）。② **CLM 缓解三大招**：增大沟道长度 $L$（$\\lambda \\propto 1/L$）、Cascode 屏蔽漏压波动、Gain-Boosting。③ **端口阻抗测量三步法**：独立输入置零（交流接地）→ 输出施测试源 $V_X$ 求 $R_{out} = V_X/I_X$；对 CS 级 $R_{out}=R_D\\parallel r_O$，增大 $R_{out}$ 虽提高增益 $|A_v|=g_m R_{out}$，却同比例拉低输出极点 $\\omega_p = 1/(R_{out}C_L)$（增益-带宽权衡！）。',
+          },
         ],
         microCheck: {
           question: '在保持偏置电流 $I_D$ 不变的条件下，将饱和区 MOSFET 的沟道宽度 $W$ 增大为原来的 4 倍（$L$ 不变），其跨导 $g_m$ 与过驱动电压 $V_{ov}$ 如何变化？',
@@ -190,6 +195,11 @@ export const ANALOG_VLSI_CHAPTERS: ChapterData[] = [
             title: '差分对输入共模电压范围 (ICMR) 边界公式',
             body: '下限保证尾电流源 $M_{SS}$ 与输入管 $M_{1,2}$ 饱和：$V_{in,CM,\\min} = V_{GS1} + V_{ov,SS} = V_{TH1} + V_{ov1} + V_{ov,SS}$；上限保证输入管 $M_{1,2}$ 不掉入线性区：$V_{in,CM,\\max} = V_{DD} - \\frac{I_{SS}}{2} R_D + V_{TH1}$。',
           },
+          {
+            variant: 'exam',
+            title: '2022–2025 连年真题压轴：差分对与 Cascode 设计改动灵敏度速查',
+            body: '① **仅加倍 $W$（$I_{SS}$ 恒定）**：$g_m = \\sqrt{\\mu C_{ox}(W/L)I_{SS}} \\propto \\sqrt{W}$ 增为 $\\sqrt{2}\\times$，$|A_v|$ 增为 $\\sqrt{2}\\times$（2024 Q3c / 2025 Q3a）。② **同时加倍 $W$ 与 $I_{SS}$**：$g_m \\propto \\sqrt{W I_{SS}}$ 翻倍 ($2\\times$)，$|A_v|$ 翻倍（注意 $R_d$ 直流压降翻倍挤压裕度）。③ **升高温度 $T$（$R_d$ 恒定）**：硅载流子迁移率 $\\mu \\propto T^{-3/2}$ 下降，致 $g_m$ 与增益均**下降**！④ **两漏极跨接电阻 $R_1$（2022 Q3d）**：差模中点虚地，半电路负载变为 $R_D \\parallel (R_1/2)$！⑤ **Telescopic Cascode 电流减半（2022 Q4d）**：$g_m \\propto I_D^{1/2}$ 且 $r_O \\propto I_D^{-1}$，故 $|A_v| \\propto g_m^2 r_O^2 \\propto 1/I_D$，**$I_D$ 减半反而让增益严格翻倍 ($2\\times$)**！',
+          },
         ],
         microCheck: {
           question: '对于理想完全对称的电阻负载差分放大器，当尾电流源具有有限输出电阻 $R_{SS}$ 且取**单端输出**时，共模半电路中每个输入管源极等效串联的负反馈电阻为？',
@@ -241,19 +251,33 @@ export const ANALOG_VLSI_CHAPTERS: ChapterData[] = [
         ],
         labId: 'frequency-opamp',
         labCaption: '调节 C_GD 观察密勒倍增把波特图主极点向左拉动，或切换至 Op-Amp 架构权衡矩阵！',
+        callouts: [
+          {
+            variant: 'exam',
+            title: '2025 Q4 (25 分压轴) & 2024 Q3b：两级级联共源波特图、-3 dB vs -6 dB 带宽与稳定性',
+            body: '两级完全相同共源级级联：$H(s) = \\frac{(g_m R_d)^2}{(1+s R_d C_L)^2}$，在单级极点 $\\omega_p = 1/(R_d C_L)$ 处每级各降 $-3\\text{ dB}$，总增益降 **$-6\\text{ dB}$**！因此真正的总 $-3\\text{ dB}$ 带宽缩窄为 $\\omega_{-3\\text{dB}} = \\sqrt{\\sqrt{2}-1}\\,\\omega_p \\approx 0.6436\\,\\omega_p$。闭环稳定性由**增益交越 $\\omega_{GX}$**（$|H|=1$）与**相位交越 $\\omega_{PX}$**（$\\angle H=-180^\\circ$）决定：须满足 $\\omega_{GX} < \\omega_{PX}$，相位裕度 $\\text{PM} = 180^\\circ + \\angle H(j\\omega_{GX}) > 0$（工程推荐 $\\ge 60^\\circ$）。另注意源随器用密勒定理得输入电容自举缩小为 $C_{in} = C_{GS}\\frac{g_{mb}}{g_m+g_{mb}}$（2018 Q5）。',
+            formula: '\\omega_{-6\\text{dB}} = \\omega_p = \\frac{1}{R_d C_L}, \\qquad \\omega_{-3\\text{dB}} = \\sqrt{\\sqrt{2}-1}\\,\\omega_p \\approx 0.6436\\,\\omega_p, \\qquad \\text{PM} = 180^\\circ + \\angle H(j\\omega_{GX})',
+          },
+        ],
       },
       {
         id: 'opamp-architectures',
-        title: '2. 五大 CMOS 运放架构与增益自举 (Gain-Boosting)',
-        subtitle: 'Analog Lect 20 期末对比必考',
+        title: '2. 五大 CMOS 运放架构、增益自举、带隙基准与精密匹配版图',
+        subtitle: 'Analog Lect 20 + 2023/2024 真题必考 Bandgap Reference',
         paragraphs: [
           '现代模拟设计的核心矛盾在于 **Gain（精度）× Bandwidth（速度）× Swing（摆幅）× Power（功耗）** 的四方博弈。单级 5T OTA 摆幅好、速度快但增益太低；套筒式 Cascode 用最低功耗实现高增益但 5 管堆叠严重挤压摆幅；折叠式 Cascode 解放了输入共模与一定摆幅但多消耗一条支路电流；两级运放靠第二级 CS 实现轨到轨大摆幅，但必须密勒补偿稳定；**增益自举 (Gain-Boosting)** 用辅助运放 $A_1$ 负反馈提升 Cascode 管跨导 $g_m \\to (A_1+1)g_m$，在不增加堆叠层数的前提下让输出阻抗飙升至 $(A_1+1)g_m r_O^2$！',
+          '**2023 Q4(d) & 2024 Q4(c) 连续重现 · 带隙基准电压源 (Bandgap Voltage Reference)**：利用正偏 PN 结电压 $V_{BE}$ 的**负温度系数 (CTAT，约 $-1.5$ 至 $-2\\text{ mV/K}$)** 与两不同电流密度结压差 $\\Delta V_{BE} = V_T \\ln n = \\frac{kT}{q}\\ln n$ 的**正温度系数 (PTAT)** 加权抵消，在室温处满足 $\\partial V_{REF}/\\partial T = 0$，合成极其稳定的 **$V_{REF} \\approx 1.2\\text{ V}$**！而在模拟版图匹配（如 2018 Q4 精密电容比 $C_1/C_2=10/2$）中，务必遵循**单位单元阵列 (Unit Cells) + 共质心对称 (Common-Centroid) + 外围虚拟保护环 (Dummy Ring)** 三大铁律。',
         ],
         formulas: [
           {
             label: '增益自举 Cascode 输出阻抗 & 闭环增益误差关系 (Lect 20 Ex 9.1)',
             latex: 'R_{\\text{out,GB}} \\approx (A_1 + 1)\\,g_{m2} r_{O2} r_{O1}, \\qquad \\frac{V_{out}}{V_{in}} = \\frac{1}{\\beta}\\cdot\\frac{1}{1 + \\frac{1}{\\beta A_0}} \\implies \\text{Gain Error} \\approx \\frac{1}{\\beta A_0}',
             note: '要让闭环标称增益 10 (β=0.1) 的精度误差小于 1%，需开环直流增益 A_0 > 1/(0.1×0.01) = 1000 (60 dB)！',
+          },
+          {
+            label: '带隙基准电压源零温漂合成公式（2023 Q4d & 2024 Q4c 原题！）',
+            latex: 'V_{REF} = V_{BE}\\;(\\text{CTAT}) + K\\frac{kT}{q}\\ln n\\;(\\text{PTAT}) \\approx 1.20\\text{–}1.25\\text{ V}',
+            note: 'CTAT 温漂约 -2 mV/K，PTAT 中 k/q ≈ +0.086 mV/K，选取 K·ln(n) ≈ 23 即可实现一阶零温漂！',
           },
         ],
         microCheck: {
