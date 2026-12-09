@@ -21,6 +21,7 @@ import { useCourseBundle } from '../hooks/useCourseBundle';
 import { useStudy } from '../context/StudyContext';
 import { MathFormula, RichText } from '../components/MathBlock';
 import { AnalogLockCard } from '../components/AnalogLockGate';
+import { SectionDiagram } from '../components/SectionDiagram';
 
 export const ExamSimulatorPage: React.FC = () => {
   const { courseId } = useParams();
@@ -586,6 +587,9 @@ export const ExamSimulatorPage: React.FC = () => {
                             <MathFormula latex={st.latex} display />
                           </div>
                         )}
+                        {st.diagrams?.map((diag, dIdx) => (
+                          <SectionDiagram key={dIdx} diagram={diag} />
+                        ))}
                       </motion.div>
                     ))}
 

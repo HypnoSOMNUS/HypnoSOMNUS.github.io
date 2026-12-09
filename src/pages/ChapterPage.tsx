@@ -19,6 +19,7 @@ import { MathFormula, RichText } from '../components/MathBlock';
 import { InteractiveCallout } from '../components/InteractiveCallout';
 import { RecallQuizBlock } from '../components/RecallQuizBlock';
 import { LabRenderer } from '../components/LabRenderer';
+import { SectionDiagram } from '../components/SectionDiagram';
 import { AnalogLockCard } from '../components/AnalogLockGate';
 
 export const ChapterPage: React.FC = () => {
@@ -238,6 +239,10 @@ export const ChapterPage: React.FC = () => {
                   </div>
                 )}
               </div>
+            ))}
+
+            {sec.diagrams?.map((d, i) => (
+              <SectionDiagram key={i} diagram={d} />
             ))}
 
             {sec.table && (

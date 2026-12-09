@@ -75,6 +75,12 @@ export interface KeyFormulaBox {
   note?: string;
 }
 
+export interface ChapterDiagram {
+  title: string;
+  caption?: string;
+  svg: string;
+}
+
 export interface ChapterSection {
   id: string;
   title: string;
@@ -82,6 +88,7 @@ export interface ChapterSection {
   paragraphs?: string[];
   bullets?: string[];
   formulas?: KeyFormulaBox[];
+  diagrams?: ChapterDiagram[];
   table?: ContentTable;
   callouts?: CalloutBlock[];
   labId?: AnyLabId;
@@ -146,6 +153,7 @@ export interface ExamStep {
   title: string;
   detail: string;
   latex?: string;
+  diagrams?: ChapterDiagram[];
 }
 
 export interface ExamQuestion {
